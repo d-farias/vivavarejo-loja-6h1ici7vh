@@ -20,6 +20,8 @@ import {
   SlidersHorizontal,
   FileText,
   UserCheck,
+  Calculator,
+  ExternalLink,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { StoreSelector } from '@/components/StoreSelector'
@@ -78,6 +80,9 @@ const SUB_AREAS_CONFIG: Array<{
     exemplosCasos: 'Notas de descarte/perda, inconsistência de ICMS/NCM e CFOP de recebimento',
   },
 ]
+
+// Simulador externo de escala de caixa 5x2 (abre em nova aba, sem sair do app)
+const URL_SIMULADOR_ESCALA = 'https://escala-de-caixa-5x2-65522.goskip.app'
 
 const STATUS_LABELS: Record<StatusAdmRh, { label: string; badgeCls: string; dotCls: string }> = {
   pendente: {
@@ -380,6 +385,31 @@ export default function AdmRhPage() {
             )
           })}
         </div>
+
+        {/* Item de menu externo: Simulador de Escala (mesmo estilo dos demais itens) */}
+        <a
+          href={URL_SIMULADOR_ESCALA}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1.5 pt-1.5 border-t border-[#E5E7EB] block"
+        >
+          <span className="p-2.5 sm:p-3 rounded-xl flex items-center justify-between text-left bg-transparent text-[#374151] hover:bg-gray-50 border border-transparent transition-all">
+            <span className="flex items-center gap-2 min-w-0">
+              <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-teal-50 text-[#0F766E]">
+                <Calculator className="w-4 h-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs sm:text-sm font-bold leading-tight truncate text-[#1F2937]">
+                  {t.admRh.simulateSchedule}
+                </span>
+                <span className="block text-[10px] sm:text-[11px] truncate text-[#6B7280]">
+                  {t.admRh.simulateScheduleHint}
+                </span>
+              </span>
+            </span>
+            <ExternalLink className="w-3.5 h-3.5 shrink-0 ml-1 text-[#9CA3AF]" />
+          </span>
+        </a>
       </div>
 
       {/* Banner explicativo sóbrio da Sub-área Ativa e seus Casos de Uso */}

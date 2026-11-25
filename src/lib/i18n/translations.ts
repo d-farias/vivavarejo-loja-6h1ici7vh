@@ -453,6 +453,8 @@ export const translations = {
       noDemandsFound: 'Nenhuma demanda encontrada nesta área.',
       treatDemand: 'Tratar Demanda',
       viewEvidences: 'Ver Evidências',
+      simulateSchedule: 'Simule sua escala',
+      simulateScheduleHint: 'Calculadora de escala de caixa 5x2 (abre em nova aba)',
     },
     comercial: {
       title: 'Comercial & Negociações',
@@ -920,6 +922,8 @@ export const translations = {
       noDemandsFound: 'No tickets found in this department.',
       treatDemand: 'Handle Ticket',
       viewEvidences: 'View Evidences',
+      simulateSchedule: 'Simulate your schedule',
+      simulateScheduleHint: '5x2 cashier schedule calculator (opens in a new tab)',
     },
     comercial: {
       title: 'Commercial & Deals',
