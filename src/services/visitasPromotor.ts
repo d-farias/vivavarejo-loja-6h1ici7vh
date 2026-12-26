@@ -25,8 +25,12 @@ export function isVisitaAtrasada(visita: VisitaPromotor): boolean {
     return true
   }
 
-  if (dateStr === todayStr && visita.hora_prevista) {
-    const [h, m] = visita.hora_prevista.split(':').map((v) => parseInt(v, 10))
+  if (dateStr === todayStr) {
+    const horaRaw = typeof visita.hora_prevista === 'string' ? visita.hora_prevista.trim() : ''
+    const partes = horaRaw ? horaRaw.split(':') : []
+    const h = partes.length >= 2 ? parseInt(partes[0], 10) : NaN
+    const m = partes.length >= 2 ? parseInt(partes[1], 10) : NaN
+    // Sem hora_prevista válida -> não considera atrasada (evita crash em .split de undefined)
     if (!isNaN(h) && !isNaN(m)) {
       const scheduledMinutes = h * 60 + m
       const currentMinutes = now.getHours() * 60 + now.getMinutes()
