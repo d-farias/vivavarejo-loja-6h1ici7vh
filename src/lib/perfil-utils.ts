@@ -64,9 +64,9 @@ export function isPerfilCampo(user: User | null): boolean {
   }
 
   // Se o email ou cargo contiver indicativo de promotor / repositor
-  const emailLower = user.email.toLowerCase()
+  // (email pode chegar undefined em registros legados — nunca chamar .toLowerCase() direto)
+  const emailLower = (user.email || '').toLowerCase()
   const nameLower = (user.name || '').toLowerCase()
-
   if (
     emailLower.includes('promotor') ||
     emailLower.includes('repositor') ||
