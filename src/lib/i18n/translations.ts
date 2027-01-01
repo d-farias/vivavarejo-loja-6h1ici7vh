@@ -129,7 +129,7 @@ export const translations = {
     landing: {
       badgeHero: 'Execução para o Varejo Físico',
       heroTitle: 'Sua gestão conectada à execução.',
-      heroSubtitle: 'Do planejamento à execução, com responsáveis claros.',
+      heroSubtitle: 'Do planejamento à execução.',
       heroParagraph:
         'Organize prioridades, transforme demandas em ações, defina responsáveis e acompanhe a execução em uma única plataforma.',
       btnSeePlatform: 'CONHEÇA A PLATAFORMA',
@@ -692,7 +692,7 @@ export const translations = {
     landing: {
       badgeHero: 'Execution for Physical Retail',
       heroTitle: 'Your management, connected to execution.',
-      heroSubtitle: 'From planning to execution, with clear owners.',
+      heroSubtitle: 'From planning to execution.',
       heroParagraph:
         'Organize priorities, turn demands into actions, define owners, and track execution in a single platform.',
       btnSeePlatform: 'SEE THE PLATFORM',
