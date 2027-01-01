@@ -11,7 +11,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { useToast } from '@/hooks/use-toast'
-import { useI18n, AppTranslations } from '@/lib/i18n/context'
+import { useI18n } from '@/lib/i18n/context'
 import { usePlano } from '@/context/PlanoContext'
 import { criarSolicitacaoPix } from '@/services/planoService'
 import {
@@ -40,7 +40,7 @@ interface AmpliarPlanoModalProps {
 }
 
 export default function AmpliarPlanoModal({ open, onClose, item }: AmpliarPlanoModalProps) {
-  const { t, locale } = useI18n() as unknown as { t: AppTranslations; locale: 'pt' | 'en' }
+  const { t, locale } = useI18n()
   const { toast } = useToast()
   const { uso, limites, recarregar } = usePlano()
   const { user } = useAuth()
@@ -79,14 +79,14 @@ export default function AmpliarPlanoModal({ open, onClose, item }: AmpliarPlanoM
       })
       setSolicitado(true)
       toast({
-        title: t.planoPixEnviado,
-        description: t.planoPixAviso,
+        title: t.common.planoPixEnviado,
+        description: t.common.planoPixAviso,
       })
       await recarregar()
     } catch {
       toast({
-        title: t.erroOcorreu,
-        description: t.erroTenteNovamente,
+        title: t.common.erroOcorreu,
+        description: t.common.erroTenteNovamente,
         variant: 'destructive',
       })
     } finally {
@@ -97,7 +97,7 @@ export default function AmpliarPlanoModal({ open, onClose, item }: AmpliarPlanoM
   const copiarChave = async () => {
     try {
       await navigator.clipboard.writeText(CHAVE_PIX)
-      toast({ title: t.copiado })
+      toast({ title: t.common.copiado })
     } catch {
       // fallback sem clipboard
       const ta = document.createElement('textarea')
@@ -106,7 +106,7 @@ export default function AmpliarPlanoModal({ open, onClose, item }: AmpliarPlanoM
       ta.select()
       document.execCommand('copy')
       document.body.removeChild(ta)
-      toast({ title: t.copiado })
+      toast({ title: t.common.copiado })
     }
   }
 
@@ -119,8 +119,8 @@ export default function AmpliarPlanoModal({ open, onClose, item }: AmpliarPlanoM
     <Dialog open={open} onOpenChange={(o) => !o && fechar()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t.ampliarTitulo}</DialogTitle>
-          <DialogDescription>{t.ampliarSubtitulo}</DialogDescription>
+          <DialogTitle>{t.common.ampliarTitulo}</DialogTitle>
+          <DialogDescription>{t.common.ampliarSubtitulo}</DialogDescription>
         </DialogHeader>
 
         {/* Medidor de uso */}
@@ -132,46 +132,46 @@ export default function AmpliarPlanoModal({ open, onClose, item }: AmpliarPlanoM
             </span>
           </div>
           <Progress value={pct} aria-label={`${TITULOS[item].pt}: ${atual} de ${max}`} />
-          <p className="text-xs text-muted-foreground">{t.ampliarUsoAtual}</p>
+          <p className="text-xs text-muted-foreground">{t.common.ampliarUsoAtual}</p>
         </div>
 
         {/* Valor a pagar */}
         <div className="rounded-lg border bg-muted/30 p-4 space-y-1">
-          <p className="text-sm text-muted-foreground">{t.ampliarValorMensal}</p>
+          <p className="text-sm text-muted-foreground">{t.common.ampliarValorMensal}</p>
           <p className="text-2xl font-semibold text-[#0F766E]">{valorFmt}</p>
           <p className="text-xs text-muted-foreground">
-            {emEn ? t.valoresNotaEn : t.valoresNotaPix}
+            {emEn ? t.common.valoresNotaEn : t.common.valoresNotaPix}
           </p>
         </div>
 
         {/* Chave Pix copiável */}
         <div className="flex items-center gap-2 rounded-lg border p-3">
           <div className="flex-1 min-w-0">
-            <p className="text-xs text-muted-foreground">{t.ampliarChavePix}</p>
+            <p className="text-xs text-muted-foreground">{t.common.ampliarChavePix}</p>
             <p className="text-sm font-medium truncate">{CHAVE_PIX}</p>
           </div>
-          <Button variant="outline" size="sm" onClick={copiarChave} aria-label={t.copiar}>
-            {t.copiar}
+          <Button variant="outline" size="sm" onClick={copiarChave} aria-label={t.common.copiar}>
+            {t.common.copiar}
           </Button>
         </div>
 
         {!solicitado ? (
           <DialogFooter>
             <Button variant="ghost" onClick={fechar}>
-              {t.fechar}
+              {t.common.fechar}
             </Button>
             <Button
               onClick={jaPaguei}
               disabled={enviando}
               className="bg-[#0F766E] hover:bg-[#0D5F58]"
             >
-              {enviando ? t.enviando : t.ampliarJaPaguei}
+              {enviando ? t.common.enviando : t.common.ampliarJaPaguei}
             </Button>
           </DialogFooter>
         ) : (
           <div className="rounded-lg border border-[#0F766E]/30 bg-[#0F766E]/5 p-4 text-sm">
-            <p className="font-medium text-[#0F766E]">{t.ampliarConfirmado}</p>
-            <p className="text-muted-foreground mt-1">{t.ampliarConfirmadoDesc}</p>
+            <p className="font-medium text-[#0F766E]">{t.common.ampliarConfirmado}</p>
+            <p className="text-muted-foreground mt-1">{t.common.ampliarConfirmadoDesc}</p>
           </div>
         )}
       </DialogContent>

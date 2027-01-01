@@ -16,6 +16,7 @@ export const translations = {
       erroOcorreu: 'Ocorreu um erro',
       erroTenteNovamente: 'Tente novamente em alguns instantes.',
       lang: 'pt-BR',
+      atualizar: 'Atualizar',
       // Monetização — tela Meu Plano
       meuPlanoTitulo: 'Meu Plano',
       meuPlanoSubtitulo:
@@ -577,6 +578,7 @@ export const translations = {
       erroOcorreu: 'Something went wrong',
       erroTenteNovamente: 'Please try again in a few moments.',
       lang: 'en-US',
+      atualizar: 'Refresh',
       // Monetization — My Plan screen
       meuPlanoTitulo: 'My Plan',
       meuPlanoSubtitulo:

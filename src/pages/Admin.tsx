@@ -79,7 +79,6 @@ import { AuditoriaAba } from '../components/AuditoriaAba'
 import { ProtecaoDadosSecao } from '../components/ProtecaoDadosSecao'
 import { PainelAcessosAnalytics } from '../components/PainelAcessosAnalytics'
 import LiberacoesPixAdmin from '../components/LiberacoesPixAdmin'
-import { PlanoProvider } from '../context/PlanoContext'
 import { useLimiteGate } from '../hooks/useLimiteGate'
 import { ShieldCheck, History, Activity } from 'lucide-react'
 
@@ -102,6 +101,7 @@ type TabType =
 
 export default function Admin() {
   const { user } = useAuth()
+  const { t } = useI18n()
   const perfil = user?.perfil || (user?.email === 'dfarias53@gmail.com' ? 'admin' : 'lider')
 
   const [activeTab, setActiveTab] = useState<TabType>('painel')
@@ -437,6 +437,8 @@ export default function Admin() {
   // ==================== GESTÃO DE LOJAS ====================
   const handleSaveLoja = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    // Gate do plano: bloqueia criação de nova loja quando o limite está atingido
+    if (!lojaModal.data && !verificarLimite('lojas')) return
     const form = e.currentTarget
     const formData = new FormData(form)
     const nome = (formData.get('nome') as string)?.trim()
@@ -709,6 +711,8 @@ export default function Admin() {
 
   const handleSaveUsuario = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    // Gate do plano: bloqueia criação de novo usuário quando o limite está atingido
+    if (userModal.mode === 'create' && !verificarLimite('usuarios')) return
     const form = e.currentTarget
     const formData = new FormData(form)
     const name = (formData.get('name') as string)?.trim()
@@ -929,6 +933,8 @@ export default function Admin() {
   const isAdminGeral = perfil === 'admin'
   // Gestor Geral interno: dfarias53@gmail.com ou perfil admin interno
   const isGestorGeral = isAdminGeral || user?.email === 'dfarias53@gmail.com'
+  // Gate de limites do plano (monetização espaço + créditos)
+  const { verificarLimite, gate: gateLimite } = useLimiteGate()
 
   // Redireciona se não for admin geral nem adm de rede
   if (!isAdminGeral && !isAdmRede) {
@@ -941,7 +947,8 @@ export default function Admin() {
     (activeTab === 'acessos' ||
       activeTab === 'material_venda' ||
       activeTab === 'modelos' ||
-      activeTab === 'clientes')
+      activeTab === 'clientes' ||
+      activeTab === 'pix')
   ) {
     setActiveTab('painel')
   }
@@ -1252,7 +1259,7 @@ export default function Admin() {
             }`}
           >
             <Wallet className="w-4 h-4 text-[#0F766E]" />
-            <span>{t.adminPixTitulo}</span>
+            <span>{t.common.adminPixTitulo}</span>
           </button>
         )}
 
@@ -3815,6 +3822,9 @@ export default function Admin() {
           </div>
         </div>
       )}
+
+      {/* Gate do plano: modal "Ampliar plano" quando um limite é atingido */}
+      {gateLimite}
     </div>
   )
 }

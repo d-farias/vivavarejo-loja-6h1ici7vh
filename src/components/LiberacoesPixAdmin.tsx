@@ -71,35 +71,34 @@ export default function LiberacoesPixAdmin() {
   const resolver = async (s: SolicitacaoPix, novoStatus: 'resolvida' | 'recusada') => {
     setProcessando(s.id)
     try {
-      await resolverSolicitacaoPix(s.id, novoStatus)
       if (novoStatus === 'resolvida') {
-        await aplicarLimite(
-          s.cliente,
-          s.item as ItemAmpliavel,
-          INCREMENTO[s.item as ItemAmpliavel] ?? 1,
-        )
+        // 1. aplica o incremento no limite da conta; 2. marca como liberada
+        await aplicarLimite(s.cliente, s.item as ItemAmpliavel, {
+          [`max_${s.item as ItemAmpliavel}`]: INCREMENTO[s.item as ItemAmpliavel] ?? 1,
+        })
         await recarregar()
-        toast({ title: t.adminPixLiberado })
+        await resolverSolicitacaoPix(s.id, novoStatus, s.usuario_nome || 'Admin')
+        toast({ title: t.common.adminPixLiberado })
       } else {
-        toast({ title: t.adminPixRecusado })
+        await resolverSolicitacaoPix(s.id, novoStatus, s.usuario_nome || 'Admin')
+        toast({ title: t.common.adminPixRecusado })
       }
       await carregar()
     } catch {
-      toast({ title: t.adminPixErro, variant: 'destructive' })
+      toast({ title: t.common.adminPixErro, variant: 'destructive' })
     } finally {
       setProcessando(null)
     }
   }
 
   const pendentes = solicitacoes.filter((s) => s.status === 'pendente')
-  const resolvidas = solicitacoes.filter((s) => s.status !== 'pendente')
 
   return (
     <div className="rounded-lg border border-[#E5E7EB] bg-white p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Wallet className="w-4 h-4 text-[#0F766E]" />
-          <h3 className="text-sm font-bold text-[#1F2937]">{t.adminPixTitulo}</h3>
+          <h3 className="text-sm font-bold text-[#1F2937]">{t.common.adminPixTitulo}</h3>
           {pendentes.length > 0 && (
             <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
               {pendentes.length}
@@ -107,11 +106,11 @@ export default function LiberacoesPixAdmin() {
           )}
         </div>
         <div className="flex items-center gap-1.5">
-          <Button variant="ghost" size="sm" onClick={carregar} aria-label={t.common.save}>
+          <Button variant="ghost" size="sm" onClick={carregar} aria-label={t.common.atualizar}>
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setVerHistorico((v) => !v)}>
-            {t.adminPixHistorico}
+            {t.common.adminPixHistorico}
           </Button>
         </div>
       </div>
@@ -119,7 +118,7 @@ export default function LiberacoesPixAdmin() {
       {loading ? (
         <p className="text-xs text-muted-foreground py-2">{t.common.loading}</p>
       ) : pendentes.length === 0 && !verHistorico ? (
-        <p className="text-xs text-muted-foreground py-2">{t.adminPixVazio}</p>
+        <p className="text-xs text-muted-foreground py-2">{t.common.adminPixVazio}</p>
       ) : (
         <div className="space-y-2">
           {(verHistorico ? solicitacoes : pendentes).map((s) => {
@@ -165,8 +164,8 @@ export default function LiberacoesPixAdmin() {
                         }`}
                       >
                         {s.status === 'resolvida'
-                          ? t.adminPixStatusLiberada
-                          : t.adminPixStatusRecusada}
+                          ? t.common.adminPixStatusLiberada
+                          : t.common.adminPixStatusRecusada}
                       </span>
                     )}
                   </div>
@@ -179,7 +178,7 @@ export default function LiberacoesPixAdmin() {
                         className="bg-[#0F766E] hover:bg-[#0D5F58] text-white h-7 text-xs"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                        {t.adminPixLiberar}
+                        {t.common.adminPixLiberar}
                       </Button>
                       <Button
                         size="sm"
@@ -189,7 +188,7 @@ export default function LiberacoesPixAdmin() {
                         className="h-7 text-xs text-[#B91C1C] border-[#B91C1C]/30 hover:bg-red-50"
                       >
                         <XCircle className="w-3.5 h-3.5 mr-1" />
-                        {t.adminPixRecusar}
+                        {t.common.adminPixRecusar}
                       </Button>
                     </div>
                   )}
@@ -198,7 +197,7 @@ export default function LiberacoesPixAdmin() {
             )
           })}
           {verHistorico && pendentes.length === 0 && (
-            <p className="text-[11px] text-muted-foreground">{t.adminPixVazio}</p>
+            <p className="text-[11px] text-muted-foreground">{t.common.adminPixVazio}</p>
           )}
         </div>
       )}

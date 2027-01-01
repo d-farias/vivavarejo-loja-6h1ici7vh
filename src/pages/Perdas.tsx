@@ -10,6 +10,7 @@ import { lojasService } from '@/services/lojas'
 import { clientesService } from '@/services/clientes'
 import type { Perda, Inventario, TarefaValidade, Loja, Cliente, MotivoPerda } from '@/types'
 import { RegistroPerdaModal } from '@/components/RegistroPerdaModal'
+import { useLimiteGate } from '@/hooks/useLimiteGate'
 import { RegistroInventarioModal } from '@/components/RegistroInventarioModal'
 import { FotoVisualizadorModal } from '@/components/FotoVisualizadorModal'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -42,6 +43,18 @@ export default function PerdasPage() {
   const perfil = user?.perfil || (user?.email === 'dfarias53@gmail.com' ? 'admin' : 'lider')
   const isAdminGeral = perfil === 'admin'
   const isAdmRede = perfil === 'adm_rede'
+  // Gate do plano (monetização espaço + créditos)
+  const { verificarLimite, gate: gateLimite } = useLimiteGate()
+  const abrirPerda = (setor = '') => {
+    if (!verificarLimite('registros')) return
+    setSetorPreSelecionado(setor)
+    setRegistroPerdaOpen(true)
+  }
+  const abrirInventario = (setor = '') => {
+    if (!verificarLimite('registros')) return
+    setSetorPreSelecionado(setor)
+    setRegistroInventarioOpen(true)
+  }
 
   // Estados de dados
   const [perdas, setPerdas] = useState<Perda[]>([])
@@ -459,10 +472,7 @@ export default function PerdasPage() {
           </button>
 
           <button
-            onClick={() => {
-              setSetorPreSelecionado('')
-              setRegistroInventarioOpen(true)
-            }}
+            onClick={() => abrirInventario()}
             className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-[#0F766E] text-[#0F766E] hover:bg-teal-50 text-xs font-semibold rounded-lg shadow-2xs transition-colors"
           >
             <ClipboardCheck className="w-3.5 h-3.5" />
@@ -470,10 +480,7 @@ export default function PerdasPage() {
           </button>
 
           <button
-            onClick={() => {
-              setSetorPreSelecionado('')
-              setRegistroPerdaOpen(true)
-            }}
+            onClick={() => abrirPerda()}
             className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
           >
             <Plus className="w-4 h-4" />
@@ -819,20 +826,14 @@ export default function PerdasPage() {
                     <div className="pt-2 flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => {
-                          setSetorPreSelecionado(item.setor)
-                          setRegistroPerdaOpen(true)
-                        }}
+                        onClick={() => abrirPerda(item.setor)}
                         className="flex-1 py-1.5 px-2 rounded-md bg-white border border-[#E5E7EB] hover:border-[#0F766E] text-[#374151] hover:text-[#0F766E] text-[11px] font-semibold transition-colors text-center"
                       >
                         + Apontar perda
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          setSetorPreSelecionado(item.setor)
-                          setRegistroInventarioOpen(true)
-                        }}
+                        onClick={() => abrirInventario(item.setor)}
                         className="flex-1 py-1.5 px-2 rounded-md bg-white border border-[#E5E7EB] hover:border-emerald-600 text-[#374151] hover:text-emerald-700 text-[11px] font-semibold transition-colors text-center"
                       >
                         Contar inventário
@@ -1080,6 +1081,9 @@ export default function PerdasPage() {
         dataHora={fotoModal?.dataHora}
         onClose={() => setFotoModal(null)}
       />
+
+      {/* Gate do plano: modal "Ampliar plano" quando um limite é atingido */}
+      {gateLimite}
     </div>
   )
 }

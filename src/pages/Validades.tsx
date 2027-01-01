@@ -31,6 +31,7 @@ import { ConcluirValidadeModal } from '@/components/ConcluirValidadeModal'
 import { ValidarValidadeModal } from '@/components/ValidarValidadeModal'
 import { FotoVisualizadorModal } from '@/components/FotoVisualizadorModal'
 import { tarefasValidadeService } from '@/services/tarefasValidade'
+import { useLimiteGate } from '@/hooks/useLimiteGate'
 import { parseHorarioLimiteToMinutes } from '@/lib/time-utils'
 import type { TarefaValidade, StatusTarefaValidade } from '@/types'
 
@@ -66,6 +67,23 @@ export default function ValidadesPage() {
 
   const perfil = user?.perfil || 'lider'
   const podeGerenciar = perfil === 'admin' || perfil === 'adm_rede' || perfil === 'lider'
+  // Gate do plano (monetização espaço + créditos)
+  const { verificarLimite, gate: gateLimite } = useLimiteGate()
+  // Nova tarefa / importação só abrem se houver cota de registros
+  const abrirNovaTarefa = () => {
+    if (!verificarLimite('registros')) return
+    setEditingTarefa(null)
+    setFormModalOpen(true)
+  }
+  const abrirImportacao = () => {
+    if (!verificarLimite('registros')) return
+    setImportModalOpen(true)
+  }
+  // Concluir com foto consome cota de fotos
+  const abrirConclusao = (tarefa: TarefaValidade) => {
+    if (!verificarLimite('fotos')) return
+    setConcluirModalTarefa(tarefa)
+  }
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -290,7 +308,7 @@ export default function ValidadesPage() {
             <>
               <button
                 type="button"
-                onClick={() => setImportModalOpen(true)}
+                onClick={abrirImportacao}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-[#E5E7EB] hover:border-[#0F766E] text-[#1F2937] text-xs font-semibold rounded-md shadow-2xs transition-colors"
               >
                 <FileSpreadsheet className="w-4 h-4 text-[#0F766E]" />
@@ -299,10 +317,7 @@ export default function ValidadesPage() {
 
               <button
                 type="button"
-                onClick={() => {
-                  setEditingTarefa(null)
-                  setFormModalOpen(true)
-                }}
+                onClick={abrirNovaTarefa}
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold rounded-md shadow-2xs transition-colors"
               >
                 <Plus className="w-4 h-4" />
@@ -534,16 +549,13 @@ export default function ValidadesPage() {
           {podeGerenciar && (
             <div className="flex items-center justify-center gap-2 pt-1">
               <button
-                onClick={() => setImportModalOpen(true)}
+                onClick={abrirImportacao}
                 className="px-3 py-1.5 text-xs font-semibold bg-white border border-[#E5E7EB] hover:border-[#0F766E] text-[#0F766E] rounded-md"
               >
                 Importar Planilha
               </button>
               <button
-                onClick={() => {
-                  setEditingTarefa(null)
-                  setFormModalOpen(true)
-                }}
+                onClick={abrirNovaTarefa}
                 className="px-3.5 py-1.5 text-xs font-semibold bg-[#0F766E] hover:bg-[#115E59] text-white rounded-md"
               >
                 Nova Tarefa
@@ -758,7 +770,7 @@ export default function ValidadesPage() {
                     {(st === 'pendente' || st === 'em_andamento' || st === 'devolvida') && (
                       <button
                         type="button"
-                        onClick={() => setConcluirModalTarefa(tarefa)}
+                        onClick={() => abrirConclusao(tarefa)}
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold shadow-2xs"
                       >
                         <Camera className="w-3.5 h-3.5" />
@@ -889,6 +901,9 @@ export default function ValidadesPage() {
           setFotoUrlVisualizacao(null)
         }}
       />
+
+      {/* Gate do plano: modal "Ampliar plano" quando um limite é atingido */}
+      {gateLimite}
     </div>
   )
 }
