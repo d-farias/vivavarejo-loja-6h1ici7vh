@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import {
   TrendingUp,
   AlertTriangle,
@@ -42,6 +42,7 @@ import { fornecedoresService } from '@/services/fornecedores'
 import { isPerfilGerente, isPerfilRede, isGestorGeralUser } from '@/lib/perfil-utils'
 import { useAuth } from '@/context/AuthContext'
 import { useI18n } from '@/lib/i18n/context'
+import { useLimiteGate } from '@/hooks/useLimiteGate'
 import type {
   ComercialProduto,
   ComercialCategoria,
@@ -120,17 +121,18 @@ export default function ComercialPage() {
   const [loading, setLoading] = useState(true)
 
   // Modais de Criação & Edição
-  const [importarModalOpen, setImportarModalOpen] = useState(false)
-  const [novaAcaoModalOpen, setNovaAcaoModalOpen] = useState(false)
-  const [novaImplantacaoModalOpen, setNovaImplantacaoModalOpen] = useState(false)
+  const [importarModalOpen, setImportarModalOpenRaw] = useState(false)
+  const [novaAcaoModalOpen, setNovaAcaoModalOpenRaw] = useState(false)
+  const [novaImplantacaoModalOpen, setNovaImplantacaoModalOpenRaw] = useState(false)
   const [evidenciaImplantacaoModal, setEvidenciaImplantacaoModal] = useState<{
     open: boolean
     implantacao: ComercialImplantacao | null
   }>({ open: false, implantacao: null })
 
   // Modais de Negociações & Marcos
-  const [novaNegociacaoModalOpen, setNovaNegociacaoModalOpen] = useState(false)
-  const [negociacaoParaEditar, setNegociacaoParaEditar] = useState<ComercialNegociacao | null>(null)
+  const [novaNegociacaoModalOpen, setNovaNegociacaoModalOpenRaw] = useState(false)
+  const [negociacaoParaEditar, setNegociacaoParaEditarEstado] =
+    useState<ComercialNegociacao | null>(null)
   const [novoMarcoModal, setNovoMarcoModal] = useState<{
     open: boolean
     negociacao: ComercialNegociacao | null
@@ -146,6 +148,31 @@ export default function ComercialPage() {
     url: string
     title: string
   }>({ open: false, url: '', title: '' })
+
+  // Gate do plano (monetização espaço + créditos): NOVAS criações consomem cota de registros.
+  // Os setters abaixo são wrappers com gate; edição de registro existente não é bloqueada.
+  const { verificarLimite, gate: gateLimite } = useLimiteGate()
+  const negociacaoEdicaoRef = useRef<ComercialNegociacao | null>(null)
+  const setNegociacaoParaEditar = (n: ComercialNegociacao | null) => {
+    negociacaoEdicaoRef.current = n
+    setNegociacaoParaEditarEstado(n)
+  }
+  const setImportarModalOpen = (v: boolean) => {
+    if (v && !verificarLimite('registros')) return
+    setImportarModalOpenRaw(v)
+  }
+  const setNovaAcaoModalOpen = (v: boolean) => {
+    if (v && !verificarLimite('registros')) return
+    setNovaAcaoModalOpenRaw(v)
+  }
+  const setNovaImplantacaoModalOpen = (v: boolean) => {
+    if (v && !verificarLimite('registros')) return
+    setNovaImplantacaoModalOpenRaw(v)
+  }
+  const setNovaNegociacaoModalOpen = (v: boolean) => {
+    if (v && negociacaoEdicaoRef.current === null && !verificarLimite('registros')) return
+    setNovaNegociacaoModalOpenRaw(v)
+  }
 
   const lojaId = lojaSelecionadaId && lojaSelecionadaId !== 'todas' ? lojaSelecionadaId : undefined
 
@@ -3226,6 +3253,9 @@ export default function ComercialPage() {
         fotoUrl={fotoVisualizador.url}
         titulo={fotoVisualizador.title}
       />
+
+      {/* Modal "Ampliar plano" (Pix manual) aberto pelo gate de limite */}
+      {gateLimite}
     </div>
   )
 }

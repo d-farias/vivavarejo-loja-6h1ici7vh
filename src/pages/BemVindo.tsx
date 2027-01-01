@@ -327,7 +327,7 @@ export default function BemVindo() {
                   <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#1F2937] tracking-tight leading-[1.08]">
                     {t.landing.heroTitle}
                   </h1>
-                  <p className="text-lg sm:text-xl font-semibold text-[#0F766E] leading-snug">
+                  <p className="text-xl sm:text-2xl font-semibold text-[#0F766E] leading-snug">
                     {t.landing.heroSubtitle}
                   </p>
                   <p className="text-base text-[#4B5563] leading-relaxed max-w-lg">
@@ -673,7 +673,7 @@ export default function BemVindo() {
                   {t.landing.valoresNote3}
                 </p>
                 <p className="text-[11px] text-[#6B7280] font-medium leading-relaxed pt-1">
-                  {emIngles ? t.landing.valoresNotaEn : t.landing.valoresPaymentPix}
+                  {emIngles ? t.common.valoresNotaEn : t.common.valoresNotaPix}
                 </p>
               </div>
 
@@ -933,7 +933,9 @@ export default function BemVindo() {
                       disabled={!canContinue}
                       className="w-full sm:w-auto px-6 py-2.5 bg-[#1F2937] hover:bg-[#0F766E] text-[#F7F7F5] font-semibold text-xs sm:text-sm rounded-full shadow-xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                     >
-                      <span>{t.landing.btnContinue}</span>
+                      <span>
+                        {canContinue ? t.landing.funnelBtnCreateAccount : t.landing.btnContinue}
+                      </span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>

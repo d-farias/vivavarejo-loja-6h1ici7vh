@@ -68,10 +68,10 @@ export default function LiberacoesPixAdmin() {
     carregar()
   }, [carregar])
 
-  const resolver = async (s: SolicitacaoPix, novoStatus: 'resolvida' | 'recusada') => {
+  const resolver = async (s: SolicitacaoPix, novoStatus: 'liberada' | 'recusada') => {
     setProcessando(s.id)
     try {
-      if (novoStatus === 'resolvida') {
+      if (novoStatus === 'liberada') {
         // 1. aplica o incremento no limite da conta; 2. marca como liberada
         await aplicarLimite(s.cliente, s.item as ItemAmpliavel, {
           [`max_${s.item as ItemAmpliavel}`]: INCREMENTO[s.item as ItemAmpliavel] ?? 1,
@@ -158,12 +158,12 @@ export default function LiberacoesPixAdmin() {
                     {!pendente && (
                       <span
                         className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                          s.status === 'resolvida'
+                          s.status === 'liberada'
                             ? 'bg-teal-50 text-[#0F766E] border border-teal-200'
                             : 'bg-gray-100 text-[#6B7280] border border-gray-200'
                         }`}
                       >
-                        {s.status === 'resolvida'
+                        {s.status === 'liberada'
                           ? t.common.adminPixStatusLiberada
                           : t.common.adminPixStatusRecusada}
                       </span>
@@ -174,7 +174,7 @@ export default function LiberacoesPixAdmin() {
                       <Button
                         size="sm"
                         disabled={processando === s.id}
-                        onClick={() => resolver(s, 'resolvida')}
+                        onClick={() => resolver(s, 'liberada')}
                         className="bg-[#0F766E] hover:bg-[#0D5F58] text-white h-7 text-xs"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5 mr-1" />

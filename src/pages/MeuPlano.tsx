@@ -6,6 +6,7 @@ import { Progress } from '@/components/ui/progress'
 import { useToast } from '@/hooks/use-toast'
 import { useI18n } from '@/lib/i18n/context'
 import { usePlano } from '@/context/PlanoContext'
+import { useAuth } from '@/context/AuthContext'
 import AmpliarPlanoModal from '@/components/AmpliarPlanoModal'
 import { CHAVE_PIX } from '@/components/AmpliarPlanoModal'
 import {
@@ -26,6 +27,7 @@ const ITENS: { id: ItemAmpliavel; pt: string; en: string }[] = [
 
 export default function MeuPlano() {
   const { t, locale } = useI18n()
+  const { user } = useAuth()
   const { limites, uso } = usePlano()
   const { toast } = useToast()
   const [itemModal, setItemModal] = useState<ItemAmpliavel | null>(null)

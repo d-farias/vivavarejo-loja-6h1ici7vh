@@ -128,8 +128,8 @@ export const translations = {
     },
     landing: {
       badgeHero: 'Execução para o Varejo Físico',
-      heroTitle: 'Da prioridade à execução.',
-      heroSubtitle: 'Sua gestão conectada à execução.',
+      heroTitle: 'Sua gestão conectada à execução.',
+      heroSubtitle: 'Do planejamento à execução, com responsáveis claros.',
       heroParagraph:
         'Organize prioridades, transforme demandas em ações, defina responsáveis e acompanhe a execução em uma única plataforma.',
       btnSeePlatform: 'CONHEÇA A PLATAFORMA',
@@ -222,7 +222,8 @@ export const translations = {
       funnelReadyModel: 'Modelo Pronto',
       funnelPromptStep1: 'Selecione PJ ou PF para continuar.',
       funnelPromptStep2: 'Escolha o segmento da sua loja para avançar.',
-      funnelPromptReady: 'Perfil selecionado. Clique em Continuar.',
+      funnelPromptReady: 'Perfil selecionado. Clique em Continuar para criar sua conta.',
+      funnelBtnCreateAccount: 'Criar minha conta',
       footerAlreadyHaveAccount: 'Já tenho conta',
       footerSignup: 'Cadastrar',
       footerAboutProtection: 'Sobre proteção',
@@ -690,8 +691,8 @@ export const translations = {
     },
     landing: {
       badgeHero: 'Execution for Physical Retail',
-      heroTitle: 'From priority to execution.',
-      heroSubtitle: 'Your management, connected to execution.',
+      heroTitle: 'Your management, connected to execution.',
+      heroSubtitle: 'From planning to execution, with clear owners.',
       heroParagraph:
         'Organize priorities, turn demands into actions, define owners, and track execution in a single platform.',
       btnSeePlatform: 'SEE THE PLATFORM',
@@ -783,7 +784,8 @@ export const translations = {
       funnelReadyModel: 'Ready Template',
       funnelPromptStep1: 'Select Corporate or Professional to continue.',
       funnelPromptStep2: 'Select your store industry to proceed.',
-      funnelPromptReady: 'Profile selected. Click Continue.',
+      funnelPromptReady: 'Profile selected. Click Continue to create your account.',
+      funnelBtnCreateAccount: 'Create my account',
       footerAlreadyHaveAccount: 'Already have an account',
       footerSignup: 'Sign Up',
       footerAboutProtection: 'Data Protection',
