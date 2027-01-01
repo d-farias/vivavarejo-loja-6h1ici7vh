@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useToast } from '@/hooks/use-toast'
 import { Button } from '@/components/ui/button'
 import { PixSimuladoModal } from '@/components/PixSimuladoModal'
 import { RodapeGrow } from '@/components/RodapeGrow'
 
 /* Página-modelo: mock navegável da nova proposta de monetização do VivaVarejo.
-   Nada aqui toca dados reais — tudo é ilustrativo, sem chamadas de rede ou banco. */
+   Nada aqui toca dados reais — tudo é ilustrativo, sem chamadas de rede ou banco.
+   Estilo Grow+: muito respiro, quase nenhuma cor, tipografia forte, uma ideia por vez. */
 
 const WhatsAppIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
@@ -23,38 +25,6 @@ export const IMPACTO_PAGAMENTO: Record<
   usuario: { campo: 'Usuários', antes: '2', depois: '3' },
   creditos: { campo: 'Saldo de créditos', antes: 'R$ 14,75', depois: 'R$ 64,75' },
 }
-
-type LimitesRow = { item: string; gratis: string; extra: string }
-
-const LIMITES: LimitesRow[] = [
-  { item: 'Usuários', gratis: '2', extra: '+ R$ 9/mês por usuário adicional' },
-  { item: 'Lojas', gratis: '1', extra: '+ R$ 19/mês por loja adicional' },
-  { item: 'Registros ativos', gratis: '50', extra: '+ R$ 15/mês por bloco de 500' },
-  { item: 'Fotos', gratis: '200', extra: '+ R$ 9/mês por bloco de 2 GB' },
-]
-
-const CREDITOS = [
-  {
-    nome: 'Leitura de validade por foto',
-    detalhe: 'Foto da gôndola ou planilha → validades organizadas no sistema.',
-    preco: 'R$ 0,25',
-  },
-  {
-    nome: 'Resumo executivo semanal',
-    detalhe: 'Panorama de rotinas, perdas e agenda pronto toda segunda-feira.',
-    preco: 'R$ 1,50',
-  },
-  {
-    nome: 'Pergunta ao agente',
-    detalhe: 'Consulte rotinas, validades e perdas em linguagem natural.',
-    preco: 'R$ 0,50',
-  },
-  {
-    nome: 'Análise de perdas com sugestão',
-    detalhe: 'Padrões de perda identificados e ação sugerida por item.',
-    preco: 'R$ 2,00',
-  },
-]
 
 const SECOES_NAV = [
   ['Espaço', 'espaco'],
@@ -137,7 +107,7 @@ const ModeloNovoPage = () => {
       <main id="conteudo" tabIndex={-1} className="flex-1 focus:outline-none">
         {/* ————— BLOCO 1 · HERO ————— */}
         <section className="border-b border-[#E5E7EB]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-16 sm:pt-24 pb-14 sm:pb-20">
+          <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-20 sm:pt-28 pb-16 sm:pb-24">
             <p className="text-xs uppercase tracking-[0.3em] text-[#6B7280] mb-6">
               Proposta de monetização
             </p>
@@ -152,179 +122,178 @@ const ModeloNovoPage = () => {
               <Button
                 size="lg"
                 className="rounded-full bg-[#1F2937] text-[#F7F7F5] hover:bg-[#0F766E] px-8"
-                onClick={() =>
-                  toast({
-                    description: 'Modelo de demonstração — este é apenas um mock navegável.',
-                  })
-                }
+                asChild
               >
-                Criar conta grátis
+                <Link to="/teste">Criar conta grátis</Link>
               </Button>
               <Button
                 size="lg"
                 variant="outline"
                 className="rounded-full border-[#1F2937] text-[#1F2937] hover:bg-[#1F2937] hover:text-[#F7F7F5] px-8"
-                onClick={() => rolarPara('espaco')}
+                asChild
               >
-                Ver prévia
+                <Link to="/previa">Ver prévia</Link>
+              </Button>
+              <Button
+                size="lg"
+                variant="ghost"
+                className="rounded-full text-[#1F2937] hover:bg-[#1F2937]/5 px-8"
+                onClick={() =>
+                  toast({
+                    description: 'Modelo de demonstração — a demonstração guiada fica na capa.',
+                  })
+                }
+              >
+                Solicitar demonstração
               </Button>
             </div>
           </div>
         </section>
 
-        {/* ————— BLOCO 2 · OS 3 MOTORES ————— */}
-        <section id="motores" className="border-b border-[#E5E7EB]">
+        {/* ————— BLOCO 2 · A PROPOSTA EM 3 PARTES ————— */}
+        <section id="espaco" className="border-b border-[#E5E7EB] scroll-mt-20">
           <div className="max-w-6xl mx-auto px-4 sm:px-8 py-16 sm:py-24">
             <p className="text-xs uppercase tracking-[0.3em] text-[#6B7280] mb-3">Como funciona</p>
             <h2 className="text-2xl sm:text-4xl font-bold tracking-tight max-w-2xl">
-              Três motores, um mesmo ambiente.
+              Uma base enxuta e gratuita. IA paga só pelo uso.
             </h2>
             <p className="mt-4 text-[#4B5563] max-w-xl">
-              Base enxuta e gratuita. Inteligência paga por uso. E o seu próprio produto, quando
-              quiser construir.
+              Você começa grátis e expande quando quiser — em espaço, em inteligência ou criando as
+              suas próprias soluções.
             </p>
 
-            <div className="mt-14 space-y-16">
-              {/* — 01 · ESPAÇO — */}
-              <article
-                id="espaco"
-                className="grid md:grid-cols-[220px_1fr] gap-6 md:gap-14 scroll-mt-20"
-              >
-                <div>
-                  <span className="text-6xl font-bold tracking-tight" aria-hidden="true">
-                    01
-                  </span>
-                  <h3 className="mt-2 text-xl font-semibold">Espaço</h3>
-                  <p className="mt-2 text-sm text-[#4B5563]">Conta enxuta e gratuita.</p>
-                </div>
-                <div className="border border-[#E5E7EB] rounded-2xl bg-white overflow-hidden">
-                  <table className="w-full text-sm">
-                    <caption className="sr-only">
-                      Limites do plano gratuito e valores de expansão
-                    </caption>
-                    <thead>
-                      <tr className="bg-[#F7F7F5] border-b border-[#E5E7EB]">
-                        <th scope="col" className="text-left px-5 py-3 font-medium text-[#4B5563]">
-                          Item
-                        </th>
-                        <th scope="col" className="text-left px-5 py-3 font-medium text-[#4B5563]">
-                          Grátis
-                        </th>
-                        <th scope="col" className="text-left px-5 py-3 font-medium text-[#4B5563]">
-                          Expansão
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {LIMITES.map((l) => (
-                        <tr key={l.item} className="border-b border-[#E5E7EB] last:border-0">
-                          <th scope="row" className="text-left px-5 py-3.5 font-medium">
-                            {l.item}
-                          </th>
-                          <td className="px-5 py-3.5 font-semibold text-[#0F766E]">{l.gratis}</td>
-                          <td className="px-5 py-3.5 text-[#4B5563]">{l.extra}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <div className="px-5 py-3 bg-[#F7F7F5] border-t border-[#E5E7EB]">
-                    <p className="text-xs text-[#4B5563]">
-                      Módulos extra: R$ 29 a R$ 59/mês.{' '}
-                      <span className="italic text-[#6B7280]">Valores de lançamento.</span>
-                    </p>
-                  </div>
-                  <div className="px-5 py-4 border-t border-[#E5E7EB]">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="rounded-full border-[#1F2937] text-[#1F2937] hover:bg-[#1F2937] hover:text-[#F7F7F5]"
-                      onClick={() => rolarPara('meu-plano')}
-                    >
-                      Ver no Meu Plano
-                    </Button>
-                  </div>
-                </div>
-              </article>
+            {/* — 01 · ESPAÇO — */}
+            <article className="mt-14 max-w-3xl">
+              <div className="flex items-baseline gap-4">
+                <span className="text-6xl font-bold tracking-tight" aria-hidden="true">
+                  01
+                </span>
+                <h3 className="text-xl font-semibold">Espaço</h3>
+              </div>
+              <p className="mt-3 text-[#4B5563] max-w-xl">
+                Conta enxuta e gratuita: o essencial cabe no plano base. Quando a operação cresce,
+                você adiciona o que precisar, por Pix.
+              </p>
 
-              {/* — 02 · IA POR USO — */}
-              <article
-                id="creditos"
-                className="grid md:grid-cols-[220px_1fr] gap-6 md:gap-14 scroll-mt-20"
-              >
-                <div>
-                  <span className="text-6xl font-bold tracking-tight" aria-hidden="true">
-                    02
-                  </span>
-                  <h3 className="mt-2 text-xl font-semibold">IA por uso (créditos)</h3>
-                  <p className="mt-2 text-sm text-[#4B5563]">Só paga o que usar.</p>
-                </div>
-                <div className="space-y-4">
-                  {CREDITOS.map((c) => (
-                    <div
-                      key={c.nome}
-                      className="border border-[#E5E7EB] rounded-xl bg-white px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6"
-                    >
-                      <div className="flex-1">
-                        <p className="font-semibold">{c.nome}</p>
-                        <p className="text-sm text-[#4B5563] mt-0.5">{c.detalhe}</p>
-                      </div>
-                      <span className="text-2xl font-bold tracking-tight text-[#1F2937] shrink-0">
-                        {c.preco}
-                      </span>
-                    </div>
+              <table className="mt-8 w-full text-sm max-w-xl">
+                <caption className="sr-only">
+                  Limites do plano gratuito e valores de expansão
+                </caption>
+                <thead>
+                  <tr className="border-b border-[#E5E7EB]">
+                    <th scope="col" className="text-left py-3 font-medium text-[#4B5563]">
+                      Item
+                    </th>
+                    <th scope="col" className="text-left py-3 font-medium text-[#4B5563]">
+                      Grátis
+                    </th>
+                    <th scope="col" className="text-left py-3 font-medium text-[#4B5563]">
+                      Expansão
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(
+                    [
+                      ['Usuários', '2', '+ R$ 9/mês cada'],
+                      ['Lojas', '1', '+ R$ 19/mês cada'],
+                    ] as const
+                  ).map(([item, gratis, extra]) => (
+                    <tr key={item} className="border-b border-[#E5E7EB]">
+                      <th scope="row" className="text-left py-3.5 font-medium">
+                        {item}
+                      </th>
+                      <td className="py-3.5 font-semibold text-[#0F766E]">{gratis}</td>
+                      <td className="py-3.5 text-[#4B5563]">{extra}</td>
+                    </tr>
                   ))}
-                  <div className="border border-[#E5E7EB] rounded-xl bg-[#F7F7F5] px-5 py-4 grid sm:grid-cols-3 gap-3 text-sm text-[#4B5563]">
-                    <p>
-                      <strong className="text-[#1F2937]">Preço exibido antes</strong> de executar.
-                      Falhou? Estorno automático.
-                    </p>
-                    <p>
-                      <strong className="text-[#1F2937]">Auto-recarga opcional:</strong> saldo
-                      abaixo de R$ 20 → recarrega R$ 50.
-                    </p>
-                    <p>
-                      <strong className="text-[#1F2937]">Recarga mínima R$ 20</strong>, via Pix.
-                    </p>
-                  </div>
-                </div>
-              </article>
+                </tbody>
+              </table>
 
-              {/* — 03 · SOLUÇÕES PRÓPRIAS — */}
-              <article
-                id="solucoes"
-                className="grid md:grid-cols-[220px_1fr] gap-6 md:gap-14 scroll-mt-20"
-              >
-                <div>
-                  <span className="text-6xl font-bold tracking-tight" aria-hidden="true">
-                    03
+              {/* Nota de responsabilidade do cliente */}
+              <p className="mt-6 text-xs text-[#6B7280] leading-relaxed max-w-xl">
+                Responsabilidade do cliente: os dados, fotos, rotinas e informações inseridos na
+                plataforma são de responsabilidade de quem os cadastra. O VivaVarejo fornece a
+                ferramenta; o conteúdo é seu.
+              </p>
+            </article>
+
+            {/* — 02 · IA POR USO — */}
+            <article className="mt-20 max-w-3xl">
+              <div className="flex items-baseline gap-4">
+                <span className="text-6xl font-bold tracking-tight" aria-hidden="true">
+                  02
+                </span>
+                <h3 className="text-xl font-semibold">IA por uso</h3>
+              </div>
+              <p className="mt-3 text-[#4B5563] max-w-xl">
+                Créditos recarregáveis via Pix. O preço aparece antes de executar e só paga o que
+                usar.
+              </p>
+              <ul role="list" className="mt-6 space-y-3 text-[#4B5563]">
+                <li className="flex items-baseline gap-3">
+                  <span
+                    className="font-semibold text-[#1F2937] min-w-24 shrink-0"
+                    aria-hidden="true"
+                  >
+                    R$ 0,25
                   </span>
-                  <h3 className="mt-2 text-xl font-semibold">Soluções próprias</h3>
-                  <p className="mt-2 text-sm text-[#4B5563]">O cliente vira criador.</p>
-                </div>
-                <div className="border border-dashed border-[#C7CBD1] rounded-2xl bg-white px-6 py-6">
-                  <span className="inline-block text-[11px] uppercase tracking-widest text-[#4B5563] border border-[#E5E7EB] rounded-full px-3 py-1">
-                    Em breve
+                  <span>Leitura de validade por foto — da gôndola direto para o sistema.</span>
+                </li>
+                <li className="flex items-baseline gap-3">
+                  <span
+                    className="font-semibold text-[#1F2937] min-w-24 shrink-0"
+                    aria-hidden="true"
+                  >
+                    R$ 0,50
                   </span>
-                  <p className="mt-4 text-[#4B5563] max-w-2xl">
-                    Monte sua própria solução vertical dentro do VivaVarejo — combinando rotinas,
-                    checklists, formulários e IA — e publique na galeria para outras operações
-                    usarem.
-                  </p>
-                  <p className="mt-4 text-sm font-semibold">
-                    O criador ganha <span className="text-[#0F766E]">30% de repasse</span> sobre o
-                    uso de cada assinante.
-                  </p>
-                  <p className="mt-3 text-xs text-[#6B7280] italic">
-                    Recurso em desenvolvimento — não disponível ainda.
-                  </p>
-                </div>
-              </article>
-            </div>
+                  <span>
+                    Pergunta ao agente — rotinas, validades e perdas em linguagem natural.
+                  </span>
+                </li>
+                <li className="flex items-baseline gap-3">
+                  <span
+                    className="font-semibold text-[#1F2937] min-w-24 shrink-0"
+                    aria-hidden="true"
+                  >
+                    R$ 1,50
+                  </span>
+                  <span>Resumo executivo semanal da operação.</span>
+                </li>
+                <li className="flex items-baseline gap-3">
+                  <span
+                    className="font-semibold text-[#1F2937] min-w-24 shrink-0"
+                    aria-hidden="true"
+                  >
+                    R$ 2,00
+                  </span>
+                  <span>Análise de perdas com sugestão de ação por item.</span>
+                </li>
+              </ul>
+              <p className="mt-4 text-xs text-[#6B7280]">
+                Recarga mínima R$ 20, via Pix. Auto-recarga opcional.
+              </p>
+            </article>
+
+            {/* — 03 · SOLUÇÕES PRÓPRIAS — */}
+            <article className="mt-20 max-w-3xl">
+              <div className="flex items-baseline gap-4">
+                <span className="text-6xl font-bold tracking-tight" aria-hidden="true">
+                  03
+                </span>
+                <h3 className="text-xl font-semibold">Soluções próprias</h3>
+              </div>
+              <p className="mt-3 text-[#4B5563] max-w-xl">
+                Monte sua própria solução dentro do VivaVarejo e publique para outras operações
+                usarem — com repasse para quem cria.
+              </p>
+              <p className="mt-3 text-xs text-[#6B7280] italic">Em breve.</p>
+            </article>
           </div>
         </section>
 
         {/* ————— BLOCO 3 · MEU PLANO ————— */}
-        <section id="meu-plano" className="scroll-mt-20">
+        <section id="meu-plano" className="border-b border-[#E5E7EB] scroll-mt-20">
           <div className="max-w-6xl mx-auto px-4 sm:px-8 py-16 sm:py-24">
             <p className="text-xs uppercase tracking-[0.3em] text-[#6B7280] mb-3">Simulação</p>
             <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">
@@ -335,7 +304,7 @@ const ModeloNovoPage = () => {
               automática do limite.
             </p>
 
-            <div className="mt-12 border border-[#E5E7EB] rounded-2xl bg-white overflow-hidden max-w-3xl mx-auto">
+            <div className="mt-12 border border-[#E5E7EB] rounded-2xl bg-white overflow-hidden max-w-3xl">
               <div className="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between flex-wrap gap-2">
                 <span className="font-semibold">Uso atual</span>
                 <span className="text-xs text-[#6B7280]">Dados ilustrativos</span>
@@ -383,6 +352,44 @@ const ModeloNovoPage = () => {
                   </Button>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ————— BLOCO 4 · LINKS DA PROPOSTA ————— */}
+        <section id="links" className="scroll-mt-20">
+          <div className="max-w-6xl mx-auto px-4 sm:px-8 py-16 sm:py-20">
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+              <Link
+                to="/teste"
+                className="text-sm font-semibold text-[#1F2937] underline underline-offset-8 decoration-[#0F766E] hover:text-[#0F766E] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+              >
+                Criar conta grátis
+              </Link>
+              <Link
+                to="/previa"
+                className="text-sm font-semibold text-[#1F2937] underline underline-offset-8 decoration-[#0F766E] hover:text-[#0F766E] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+              >
+                Ver prévia
+              </Link>
+              <Link
+                to="/bem-vindo"
+                className="text-sm font-semibold text-[#1F2937] underline underline-offset-8 decoration-[#0F766E] hover:text-[#0F766E] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+              >
+                Solicitar demonstração
+              </Link>
+              <Link
+                to="/termos"
+                className="text-sm text-[#4B5563] underline underline-offset-4 hover:text-[#1F2937] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+              >
+                Termos de uso
+              </Link>
+              <Link
+                to="/privacidade"
+                className="text-sm text-[#4B5563] underline underline-offset-4 hover:text-[#1F2937] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+              >
+                Política de privacidade
+              </Link>
             </div>
           </div>
         </section>

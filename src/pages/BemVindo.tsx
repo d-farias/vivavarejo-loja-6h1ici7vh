@@ -269,15 +269,12 @@ export default function BemVindo() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] text-[#1F2937] flex flex-col font-sans">
+    <div className="min-h-dvh bg-[#F7F7F5] text-[#1F2937] flex flex-col font-sans">
       {/* Header sóbrio: apenas marca à esquerda e botão Entrar à direita com seletor de idioma */}
-      <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#E5E7EB]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <header className="sticky top-0 z-40 w-full bg-[#F7F7F5]/95 backdrop-blur-md border-b border-[#E5E7EB]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-[#0F766E] flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition-transform">
-              <div className="w-4 h-4 border-2 border-white rotate-45 transform" />
-            </div>
-            <span className="text-sm font-bold tracking-wider uppercase text-[#1F2937] leading-tight">
+            <span className="text-sm font-bold tracking-[0.18em] uppercase text-[#1F2937] leading-tight">
               {t.common.appName}
             </span>
           </Link>
@@ -288,7 +285,7 @@ export default function BemVindo() {
             {!isGestorGeral && (
               <Link
                 to="/login"
-                className="px-3.5 py-1.5 bg-white hover:bg-gray-50 border border-[#E5E7EB] hover:border-[#0F766E] text-[#1F2937] hover:text-[#0F766E] rounded-lg transition-colors font-semibold shadow-2xs"
+                className="px-4 py-1.5 bg-[#1F2937] hover:bg-[#0F766E] text-[#F7F7F5] rounded-full transition-colors font-semibold"
               >
                 {t.common.login}
               </Link>
@@ -300,36 +297,30 @@ export default function BemVindo() {
       {/* Main Content */}
       <main className="flex-1 w-full">
         {/* HERO: Da prioridade à execução (com mockup real da tela Meu Dia à direita) */}
-        <section className="pt-10 pb-14 sm:pt-16 sm:pb-16 px-4 sm:px-6 border-b border-[#E5E7EB] bg-[#F7F7F5]">
-          <div className="max-w-[1280px] mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <section className="pt-16 pb-20 sm:pt-24 sm:pb-24 px-4 sm:px-8 border-b border-[#E5E7EB] bg-[#F7F7F5]">
+          <div className="max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
               {/* Coluna Esquerda: Texto do Hero enxuto + CTAs */}
-              <div className="lg:col-span-6 space-y-5 text-left">
-                {/* Chip discreto */}
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E5E7EB] text-xs font-semibold text-[#0F766E] shadow-2xs">
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#0F766E]" />
-                  <span>{t.landing.badgeHero}</span>
-                </div>
-
-                <div className="space-y-3">
-                  <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#1F2937] tracking-tight leading-[1.15]">
+              <div className="lg:col-span-6 space-y-6 text-left">
+                <div className="space-y-4">
+                  <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#1F2937] tracking-tight leading-[1.08]">
                     {t.landing.heroTitle}
                   </h1>
-                  <p className="text-base sm:text-lg font-semibold text-[#0F766E] leading-snug">
+                  <p className="text-lg sm:text-xl font-semibold text-[#0F766E] leading-snug">
                     {t.landing.heroSubtitle}
                   </p>
-                  <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
+                  <p className="text-base text-[#4B5563] leading-relaxed max-w-lg">
                     {t.landing.heroParagraph}
                   </p>
                 </div>
 
                 {/* CTAs comerciais (ocultados para o Gestor Geral) */}
                 {!isGestorGeral && (
-                  <div className="space-y-3 pt-2">
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-wrap">
+                  <div className="space-y-4 pt-2">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-wrap">
                       <Link
                         to="/previa"
-                        className="px-5 py-3 bg-[#0F766E] hover:bg-[#115E59] text-white font-bold text-xs sm:text-sm tracking-wide uppercase rounded-xl shadow-xs transition-all hover:scale-[1.01] inline-flex items-center justify-center gap-2 text-center"
+                        className="px-7 py-3 bg-[#1F2937] hover:bg-[#0F766E] text-[#F7F7F5] font-semibold text-sm rounded-full shadow-xs transition-colors inline-flex items-center justify-center gap-2 text-center"
                       >
                         <span>{t.landing.btnSeePlatform}</span>
                         <ArrowRight className="w-4 h-4" />
@@ -337,18 +328,16 @@ export default function BemVindo() {
 
                       <Link
                         to="/teste"
-                        className="px-5 py-3 bg-white hover:bg-teal-50 border-2 border-[#0F766E] text-[#0F766E] font-bold text-xs sm:text-sm tracking-wide uppercase rounded-xl transition-all inline-flex items-center justify-center gap-2 shadow-2xs text-center"
+                        className="px-7 py-3 bg-transparent hover:bg-[#1F2937]/5 border border-[#1F2937] text-[#1F2937] font-semibold text-sm rounded-full transition-colors inline-flex items-center justify-center gap-2 text-center"
                       >
-                        <Sparkles className="w-4 h-4 text-[#0F766E]" />
                         <span>{t.landing.btnTestFree}</span>
                       </Link>
 
                       <button
                         type="button"
                         onClick={() => setModalEspecialistaOpen(true)}
-                        className="px-4 py-3 bg-white hover:bg-gray-50 border border-[#E5E7EB] hover:border-[#0F766E] text-[#4B5563] hover:text-[#0F766E] font-semibold text-xs sm:text-sm tracking-wide uppercase rounded-xl transition-all inline-flex items-center justify-center gap-2 shadow-2xs"
+                        className="px-6 py-3 bg-transparent hover:bg-[#1F2937]/5 text-[#4B5563] hover:text-[#1F2937] font-semibold text-sm rounded-full transition-colors inline-flex items-center justify-center gap-2 underline underline-offset-8 decoration-[#0F766E]"
                       >
-                        <MessageSquare className="w-4 h-4 text-[#0F766E]" />
                         <span>{t.landing.btnRequestDemo}</span>
                       </button>
                     </div>
@@ -361,26 +350,21 @@ export default function BemVindo() {
 
               {/* Coluna Direita: Representação REAL do sistema ("Meu Dia") em HTML/CSS nativo */}
               <div className="lg:col-span-6 w-full">
-                <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-md overflow-hidden">
+                <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-sm overflow-hidden">
                   {/* Barra da janela / identificação */}
-                  <div className="bg-[#1F2937] text-white px-4 py-2.5 flex items-center justify-between border-b border-[#374151]">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
-                      <span className="ml-2 text-xs font-semibold tracking-wide text-gray-200">
-                        {t.common.appName} • {t.landing.previewScreenName}
-                      </span>
-                    </div>
-                    <span className="text-[10px] font-mono uppercase tracking-wider bg-white/10 text-emerald-300 px-2 py-0.5 rounded">
+                  <div className="bg-white text-[#1F2937] px-4 py-3 flex items-center justify-between border-b border-[#E5E7EB]">
+                    <span className="text-xs font-semibold tracking-widest uppercase">
+                      {t.common.appName} • {t.landing.previewScreenName}
+                    </span>
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#0F766E]">
                       {t.landing.previewLiveBadge}
                     </span>
                   </div>
 
                   {/* Sub-header da tela Meu Dia */}
-                  <div className="p-3.5 sm:p-4 bg-[#F7F7F5] border-b border-[#E5E7EB] flex items-center justify-between text-xs">
+                  <div className="p-4 bg-[#F7F7F5] border-b border-[#E5E7EB] flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-[#0F766E] text-white flex items-center justify-center font-bold text-xs">
+                      <div className="w-7 h-7 rounded-lg bg-[#1F2937] text-[#F7F7F5] flex items-center justify-center font-bold text-xs">
                         VV
                       </div>
                       <div>
@@ -392,21 +376,21 @@ export default function BemVindo() {
                         </div>
                       </div>
                     </div>
-                    <span className="text-[11px] font-bold text-[#0F766E] bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md">
+                    <span className="text-[11px] font-bold text-[#0F766E]">
                       {t.landing.previewProgressText}
                     </span>
                   </div>
 
                   {/* Conteúdo fiel ao MeuDia.tsx */}
                   <div className="p-4 space-y-3 bg-[#F7F7F5]">
-                    {/* Card 1: Próxima Visita com borda teal */}
-                    <div className="bg-white rounded-xl border border-teal-600/40 shadow-2xs overflow-hidden">
-                      <div className="bg-gradient-to-r from-[#0F766E] to-[#115E59] px-3.5 py-1.5 text-white flex items-center justify-between">
+                    {/* Card 1: Próxima Visita */}
+                    <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-2xs overflow-hidden">
+                      <div className="px-3.5 py-2 text-[#1F2937] flex items-center justify-between border-b border-[#E5E7EB]">
                         <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider">
-                          <MapPin className="w-3.5 h-3.5 text-white" />
+                          <MapPin className="w-3.5 h-3.5 text-[#0F766E]" />
                           <span>{t.landing.previewNextVisitTitle}</span>
                         </div>
-                        <span className="text-[10px] font-bold bg-white/20 text-white px-2 py-0.5 rounded-full">
+                        <span className="text-[10px] font-semibold text-[#6B7280]">
                           {t.landing.previewCheckinBadge}
                         </span>
                       </div>
@@ -415,29 +399,30 @@ export default function BemVindo() {
                           <span className="text-xs font-bold text-[#1F2937]">
                             {t.landing.previewStoreName}
                           </span>
-                          <span className="text-[11px] font-bold font-mono text-[#0F766E] bg-teal-50 border border-teal-200 px-2 py-0.5 rounded flex items-center gap-1">
+                          <span className="text-[11px] font-bold font-mono text-[#0F766E] flex items-center gap-1">
                             <Clock className="w-3 h-3" />
                             {t.landing.previewTimeText}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-[10px]">
-                          <span className="bg-gray-100 text-[#374151] px-2 py-0.5 rounded font-medium">
-                            {t.landing.previewTaskCount}
-                          </span>
-                          <span className="bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded font-bold">
+                        <div className="flex items-center gap-1.5 text-[10px] text-[#4B5563]">
+                          <span>{t.landing.previewTaskCount}</span>
+                          <span>•</span>
+                          <span className="font-semibold text-[#0F766E]">
                             {t.landing.previewPriorityCount}
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    {/* Card 2: Motor Faça Agora (borda rose) */}
-                    <div className="p-3.5 rounded-xl border-2 border-rose-500 bg-rose-500/10 space-y-1.5">
+                    {/* Card 2: Motor Faça Agora */}
+                    <div className="p-3.5 rounded-xl border-l-2 border-l-[#0F766E] bg-white space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase tracking-wider bg-rose-600 text-white px-2 py-0.5 rounded-full">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F766E]">
                           {t.landing.previewDoNowTitle}
                         </span>
-                        <span className="text-[11px] font-mono font-bold text-rose-700">08:30</span>
+                        <span className="text-[11px] font-mono font-bold text-[#1F2937]">
+                          08:30
+                        </span>
                       </div>
                       <div className="text-xs font-bold text-[#1F2937] leading-snug">
                         {t.landing.previewDoNowTask}
@@ -445,19 +430,19 @@ export default function BemVindo() {
                       <p className="text-[11px] text-[#4B5563] leading-tight">
                         {t.landing.previewDoNowDesc}
                       </p>
-                      <div className="pt-1.5 flex items-center justify-between border-t border-rose-200/60 text-[10px]">
+                      <div className="pt-1.5 flex items-center justify-between border-t border-[#E5E7EB] text-[10px]">
                         <span className="text-[#6B7280]">{t.landing.previewDoNowOwner}</span>
-                        <span className="bg-rose-600 text-white font-semibold px-2.5 py-1 rounded-lg inline-flex items-center gap-1 shadow-2xs">
+                        <span className="text-[#0F766E] font-semibold inline-flex items-center gap-1">
                           <PlayCircle className="w-3 h-3" />
                           {t.landing.previewDoNowAction}
                         </span>
                       </div>
                     </div>
 
-                    {/* Card 3: Depois (borda amber discreta) */}
-                    <div className="p-3 rounded-xl border border-amber-300 bg-amber-50/40 flex items-center justify-between text-xs">
+                    {/* Card 3: Depois */}
+                    <div className="p-3 rounded-xl border border-[#E5E7EB] bg-white flex items-center justify-between text-xs">
                       <div className="space-y-0.5 min-w-0 pr-2">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
                           {t.landing.previewLaterTitle}
                         </div>
                         <div className="text-xs font-semibold text-[#1F2937] truncate">
@@ -474,51 +459,40 @@ export default function BemVindo() {
         </section>
 
         {/* 2. NOVA SEÇÃO DA DOR: O desafio não é apenas identificar... */}
-        <section className="py-12 sm:py-16 px-4 sm:px-6 bg-white border-b border-[#E5E7EB]">
-          <div className="max-w-4xl mx-auto space-y-8">
-            <div className="text-center space-y-3 max-w-3xl mx-auto">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1F2937] tracking-tight leading-tight">
+        <section className="py-20 sm:py-28 px-4 sm:px-8 bg-white border-b border-[#E5E7EB]">
+          <div className="max-w-4xl mx-auto space-y-12">
+            <div className="text-center space-y-4 max-w-3xl mx-auto">
+              <h2 className="text-3xl sm:text-4xl font-bold text-[#1F2937] tracking-tight leading-tight">
                 {t.landing.painSectionTitle}
               </h2>
-              <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
+              <p className="text-base sm:text-lg text-[#4B5563] leading-relaxed">
                 {t.landing.painSectionParagraph}
               </p>
             </div>
 
-            {/* 4 situações em cards pequenos e sóbrios (ícone + frase curta) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-              <div className="p-4 rounded-xl border border-[#E5E7EB] bg-[#F7F7F5] flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
-                  <AlertCircle className="w-4 h-4" />
-                </div>
-                <p className="text-xs font-semibold text-[#1F2937] leading-snug">
+            {/* 4 situações: uma frase por vez, sem cor de fundo */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-[#0F766E] shrink-0 mt-0.5" />
+                <p className="text-sm font-semibold text-[#1F2937] leading-snug">
                   {t.landing.pain1Title}
                 </p>
               </div>
-
-              <div className="p-4 rounded-xl border border-[#E5E7EB] bg-[#F7F7F5] flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
-                  <ListTodo className="w-4 h-4" />
-                </div>
-                <p className="text-xs font-semibold text-[#1F2937] leading-snug">
+              <div className="flex items-start gap-3">
+                <ListTodo className="w-5 h-5 text-[#0F766E] shrink-0 mt-0.5" />
+                <p className="text-sm font-semibold text-[#1F2937] leading-snug">
                   {t.landing.pain2Title}
                 </p>
               </div>
-
-              <div className="p-4 rounded-xl border border-[#E5E7EB] bg-[#F7F7F5] flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-teal-50 border border-teal-200 text-[#0F766E] flex items-center justify-center shrink-0">
-                  <Users2 className="w-4 h-4" />
-                </div>
-                <p className="text-xs font-semibold text-[#1F2937] leading-snug">
+              <div className="flex items-start gap-3">
+                <Users2 className="w-5 h-5 text-[#0F766E] shrink-0 mt-0.5" />
+                <p className="text-sm font-semibold text-[#1F2937] leading-snug">
                   {t.landing.pain3Title}
                 </p>
               </div>
-
-              <div className="p-4 rounded-xl border border-[#E5E7EB] bg-[#F7F7F5] flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-gray-100 border border-gray-200 text-[#4B5563] flex items-center justify-center shrink-0">
-                  <FileText className="w-4 h-4" />
-                </div>
-                <p className="text-xs font-semibold text-[#1F2937] leading-snug">
+              <div className="flex items-start gap-3">
+                <FileText className="w-5 h-5 text-[#0F766E] shrink-0 mt-0.5" />
+                <p className="text-sm font-semibold text-[#1F2937] leading-snug">
                   {t.landing.pain4Title}
                 </p>
               </div>
@@ -526,18 +500,18 @@ export default function BemVindo() {
           </div>
         </section>
 
-        {/* 3. SEÇÃO MÓDULOS INTEGRADOS: 6 cards existentes + linha fina de fluxo conectando */}
-        <section className="py-12 sm:py-16 px-4 sm:px-6 bg-[#F7F7F5] border-b border-[#E5E7EB]">
-          <div className="max-w-6xl mx-auto space-y-6">
-            <div className="text-center max-w-2xl mx-auto">
-              <div className="inline-flex items-center justify-center px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-xs font-semibold text-[#0F766E]">
+        {/* 3. SEÇÃO MÓDULOS INTEGRADOS: 6 módulos como lista tipográfica */}
+        <section className="py-20 sm:py-28 px-4 sm:px-8 bg-[#F7F7F5] border-b border-[#E5E7EB]">
+          <div className="max-w-4xl mx-auto space-y-10">
+            <div className="text-center">
+              <p className="text-xs uppercase tracking-[0.3em] text-[#6B7280]">
                 {t.landing.modulesTag}
-              </div>
+              </p>
             </div>
 
-            {/* Linha fina de fluxo discreta conectando os 4 passos como correnteza */}
+            {/* Linha fina de fluxo conectando os 4 passos */}
             <div className="flex items-center justify-center">
-              <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-4 py-2 bg-white rounded-full border border-[#E5E7EB] text-xs font-semibold text-[#374151] shadow-2xs">
+              <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-sm font-semibold text-[#1F2937]">
                 <span className="text-[#0F766E]">{t.landing.flowStep1}</span>
                 <span className="text-gray-300 font-normal">→</span>
                 <span className="text-[#0F766E]">{t.landing.flowStep2}</span>
@@ -548,113 +522,66 @@ export default function BemVindo() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-              {/* Módulo 1: Agenda & Meu Dia */}
-              <div className="p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#0F766E]/50 transition-colors flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-teal-50 border border-teal-200 text-[#0F766E] flex items-center justify-center shrink-0">
-                  <CalendarCheck className="w-5 h-5" />
-                </div>
-                <h3 className="text-sm font-bold text-[#1F2937] leading-snug">
-                  {t.landing.mod1Title}
-                </h3>
-              </div>
+            <ul role="list" className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
+              {(
+                [
+                  [CalendarCheck, t.landing.mod1Title],
+                  [Camera, t.landing.mod2Title],
+                  [BadgeAlert, t.landing.mod3Title],
+                  [TrendingUp, t.landing.mod4Title],
+                  [Users2, t.landing.mod5Title],
+                  [GitBranch, t.landing.mod6Title],
+                ] as const
+              ).map(([Icon, label]) => (
+                <li key={label} className="flex items-center gap-3 border-b border-[#E5E7EB] pb-5">
+                  <Icon className="w-5 h-5 text-[#0F766E] shrink-0" aria-hidden="true" />
+                  <span className="text-base font-semibold text-[#1F2937]">{label}</span>
+                </li>
+              ))}
+            </ul>
 
-              {/* Módulo 2: Execução com Foto */}
-              <div className="p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#0F766E]/50 transition-colors flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-teal-50 border border-teal-200 text-[#0F766E] flex items-center justify-center shrink-0">
-                  <Camera className="w-5 h-5" />
-                </div>
-                <h3 className="text-sm font-bold text-[#1F2937] leading-snug">
-                  {t.landing.mod2Title}
-                </h3>
-              </div>
-
-              {/* Módulo 3: Validades */}
-              <div className="p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#0F766E]/50 transition-colors flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-teal-50 border border-teal-200 text-[#0F766E] flex items-center justify-center shrink-0">
-                  <BadgeAlert className="w-5 h-5" />
-                </div>
-                <h3 className="text-sm font-bold text-[#1F2937] leading-snug">
-                  {t.landing.mod3Title}
-                </h3>
-              </div>
-
-              {/* Módulo 4: Perdas & Inventário */}
-              <div className="p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#0F766E]/50 transition-colors flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-teal-50 border border-teal-200 text-[#0F766E] flex items-center justify-center shrink-0">
-                  <TrendingUp className="w-5 h-5" />
-                </div>
-                <h3 className="text-sm font-bold text-[#1F2937] leading-snug">
-                  {t.landing.mod4Title}
-                </h3>
-              </div>
-
-              {/* Módulo 5: Promotores & Visitas */}
-              <div className="p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#0F766E]/50 transition-colors flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-teal-50 border border-teal-200 text-[#0F766E] flex items-center justify-center shrink-0">
-                  <Users2 className="w-5 h-5" />
-                </div>
-                <h3 className="text-sm font-bold text-[#1F2937] leading-snug">
-                  {t.landing.mod5Title}
-                </h3>
-              </div>
-
-              {/* Módulo 6: Workflow 5W2H */}
-              <div className="p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#0F766E]/50 transition-colors flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-teal-50 border border-teal-200 text-[#0F766E] flex items-center justify-center shrink-0">
-                  <GitBranch className="w-5 h-5" />
-                </div>
-                <h3 className="text-sm font-bold text-[#1F2937] leading-snug">
-                  {t.landing.mod6Title}
-                </h3>
-              </div>
-            </div>
-
-            {/* 4. Linha discreta de cross-industry (sem cards artificiais de segmentos) */}
-            <div className="pt-3 text-center">
-              <p className="text-xs text-[#6B7280] italic">{t.landing.crossIndustryNote}</p>
-            </div>
+            {/* Linha discreta de cross-industry */}
+            <p className="text-center text-xs text-[#6B7280] italic">
+              {t.landing.crossIndustryNote}
+            </p>
           </div>
         </section>
 
         {/* 7. Funil de interesse em 2 passos: PF/PJ e Segmento (ocultado para o Gestor Geral) */}
         {!isGestorGeral && (
-          <section id="opcao-interesse" className="py-12 sm:py-16 px-4 sm:px-6 bg-[#F7F7F5]">
+          <section id="opcao-interesse" className="py-20 sm:py-28 px-4 sm:px-8 bg-[#F7F7F5]">
             <div className="max-w-4xl mx-auto">
-              <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
+              <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 sm:p-10 shadow-xs space-y-8">
                 {/* Cabeçalho do Funil */}
-                <div className="border-b border-[#E5E7EB] pb-4 space-y-1">
-                  <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
-                    <span>{t.landing.funnelTag}</span>
-                    <span>•</span>
-                    <span>
-                      {isStep1Complete ? t.landing.funnelStep2Label : t.landing.funnelStep1Label}
-                    </span>
-                  </div>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#1F2937] tracking-tight">
+                <div className="border-b border-[#E5E7EB] pb-5 space-y-2">
+                  <p className="text-xs uppercase tracking-[0.3em] text-[#0F766E]">
+                    {t.landing.funnelTag} •{' '}
+                    {isStep1Complete ? t.landing.funnelStep2Label : t.landing.funnelStep1Label}
+                  </p>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-[#1F2937] tracking-tight">
                     {t.landing.funnelTitle}
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-                    {t.landing.funnelDesc}
-                  </p>
+                  <p className="text-sm text-[#4B5563] leading-relaxed">{t.landing.funnelDesc}</p>
                 </div>
 
                 {/* Passo 1: PF ou PJ */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold uppercase tracking-wider text-[#1F2937] flex items-center gap-2">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#1F2937] flex items-center gap-2">
                       <span
                         className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center ${
-                          isStep1Complete ? 'bg-[#0F766E] text-white' : 'bg-gray-200 text-[#4B5563]'
+                          isStep1Complete
+                            ? 'bg-[#1F2937] text-[#F7F7F5]'
+                            : 'bg-gray-200 text-[#4B5563]'
                         }`}
                       >
                         1
                       </span>
                       <span>{t.landing.funnelStep1Title}</span>
-                    </label>
+                    </p>
                     {tipoPessoa && (
-                      <span className="text-xs font-medium text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 inline-flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                      <span className="text-xs font-medium text-[#1F2937] inline-flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E]" />
                         {tipoPessoa === 'PJ' ? t.landing.funnelPjTitle : t.landing.funnelPfTitle}
                       </span>
                     )}
@@ -665,17 +592,16 @@ export default function BemVindo() {
                     <button
                       type="button"
                       onClick={() => setTipoPessoa('PJ')}
-                      className={`p-4 rounded-xl border text-left transition-all ${
+                      aria-pressed={tipoPessoa === 'PJ'}
+                      className={`p-5 rounded-xl border text-left transition-colors ${
                         tipoPessoa === 'PJ'
-                          ? 'border-[#0F766E] bg-teal-50 ring-2 ring-[#0F766E]/20'
-                          : 'border-[#E5E7EB] bg-white hover:border-[#0F766E]/50 hover:bg-gray-50'
+                          ? 'border-[#0F766E] ring-2 ring-[#0F766E]/20'
+                          : 'border-[#E5E7EB] hover:border-[#0F766E]/50'
                       }`}
                     >
-                      <div className="flex items-start justify-between mb-2">
-                        <div className="w-9 h-9 rounded-lg bg-teal-50 border border-teal-200 text-[#0F766E] flex items-center justify-center">
-                          <Building2 className="w-5 h-5" />
-                        </div>
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-[#0F766E]">
+                      <div className="flex items-start justify-between mb-3">
+                        <Building2 className="w-5 h-5 text-[#0F766E]" />
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full border border-[#E5E7EB] text-[#4B5563]">
                           CNPJ
                         </span>
                       </div>
@@ -691,17 +617,16 @@ export default function BemVindo() {
                     <button
                       type="button"
                       onClick={() => setTipoPessoa('PF')}
-                      className={`p-4 rounded-xl border text-left transition-all ${
+                      aria-pressed={tipoPessoa === 'PF'}
+                      className={`p-5 rounded-xl border text-left transition-colors ${
                         tipoPessoa === 'PF'
-                          ? 'border-[#0F766E] bg-teal-50 ring-2 ring-[#0F766E]/20'
-                          : 'border-[#E5E7EB] bg-white hover:border-[#0F766E]/50 hover:bg-gray-50'
+                          ? 'border-[#0F766E] ring-2 ring-[#0F766E]/20'
+                          : 'border-[#E5E7EB] hover:border-[#0F766E]/50'
                       }`}
                     >
-                      <div className="flex items-start justify-between mb-2">
-                        <div className="w-9 h-9 rounded-lg bg-teal-50 border border-teal-200 text-[#0F766E] flex items-center justify-center">
-                          <User className="w-5 h-5" />
-                        </div>
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-[#0F766E]">
+                      <div className="flex items-start justify-between mb-3">
+                        <User className="w-5 h-5 text-[#0F766E]" />
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full border border-[#E5E7EB] text-[#4B5563]">
                           PF / MEI
                         </span>
                       </div>
@@ -717,23 +642,23 @@ export default function BemVindo() {
 
                 {/* Passo 2: Segmento */}
                 {isStep1Complete && (
-                  <div className="space-y-3 pt-4 border-t border-[#E5E7EB]">
+                  <div className="space-y-3 pt-6 border-t border-[#E5E7EB]">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-bold uppercase tracking-wider text-[#1F2937] flex items-center gap-2">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#1F2937] flex items-center gap-2">
                         <span
                           className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center ${
                             isStep2Complete
-                              ? 'bg-[#0F766E] text-white'
+                              ? 'bg-[#1F2937] text-[#F7F7F5]'
                               : 'bg-gray-200 text-[#4B5563]'
                           }`}
                         >
                           2
                         </span>
                         <span>{t.landing.funnelStep2Title}</span>
-                      </label>
+                      </p>
                       {segmento && (
-                        <span className="text-xs font-medium text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 inline-flex items-center gap-1">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                        <span className="text-xs font-medium text-[#1F2937] inline-flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E]" />
                           {segmento === 'Outro' && outroSegmento ? outroSegmento : segmento}
                         </span>
                       )}
@@ -748,22 +673,20 @@ export default function BemVindo() {
                             key={seg.id}
                             type="button"
                             onClick={() => setSegmento(seg.id)}
-                            className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between ${
+                            aria-pressed={isSelected}
+                            className={`p-3 rounded-xl border text-left transition-colors flex flex-col justify-between ${
                               isSelected
-                                ? 'border-[#0F766E] bg-teal-50 ring-2 ring-[#0F766E]/20'
-                                : 'border-[#E5E7EB] bg-white hover:border-[#0F766E]/50 hover:bg-gray-50'
+                                ? 'border-[#0F766E] ring-2 ring-[#0F766E]/20'
+                                : 'border-[#E5E7EB] hover:border-[#0F766E]/50'
                             }`}
                           >
                             <div className="flex items-center justify-between mb-2">
-                              <div
-                                className={`w-8 h-8 rounded-lg flex items-center justify-center border ${
-                                  isSelected
-                                    ? 'bg-[#0F766E] text-white border-[#0F766E]'
-                                    : 'bg-[#F7F7F5] border-[#E5E7EB] text-[#4B5563]'
+                              <Icon
+                                className={`w-4 h-4 shrink-0 ${
+                                  isSelected ? 'text-[#0F766E]' : 'text-[#6B7280]'
                                 }`}
-                              >
-                                <Icon className="w-4 h-4" />
-                              </div>
+                                aria-hidden="true"
+                              />
                               {isSelected && (
                                 <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0" />
                               )}
@@ -802,49 +725,43 @@ export default function BemVindo() {
 
                     {/* Exemplos de rotinas */}
                     {segmento && (
-                      <div className="mt-3.5 p-4 rounded-xl bg-[#F7F7F5] border border-[#E5E7EB]">
-                        <div className="flex items-center justify-between mb-2.5">
-                          <span className="text-xs font-bold text-[#1F2937]">
-                            {t.landing.funnelRoutineExamples}{' '}
-                            {SEGMENT_OPTIONS.find((s) => s.id === segmento)?.label || segmento}:
-                          </span>
-                          <span className="text-[10px] font-semibold text-[#0F766E] bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
-                            {t.landing.funnelReadyModel}
-                          </span>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div className="mt-3.5 space-y-3">
+                        <p className="text-xs font-bold text-[#1F2937]">
+                          {t.landing.funnelRoutineExamples}{' '}
+                          {SEGMENT_OPTIONS.find((s) => s.id === segmento)?.label || segmento}:
+                        </p>
+                        <ul role="list" className="space-y-0">
                           {(EXEMPLOS_ROTINAS_POR_SEGMENTO[segmento] || EXEMPLO_GENERICO_LOJA).map(
                             (ex, idx) => (
-                              <div
+                              <li
                                 key={idx}
-                                className="bg-white p-3 rounded-xl border border-[#E5E7EB]"
+                                className="py-3 border-b border-[#E5E7EB] last:border-0"
                               >
-                                <div className="text-xs font-bold text-[#1F2937] leading-snug">
+                                <div className="text-sm font-semibold text-[#1F2937] leading-snug">
                                   {ex.titulo}
                                 </div>
-                                <div className="text-[11px] text-[#6B7280] mt-1 leading-normal">
+                                <div className="text-xs text-[#6B7280] mt-0.5 leading-normal">
                                   {ex.descricao}
                                 </div>
-                              </div>
+                              </li>
                             ),
                           )}
-                        </div>
+                        </ul>
                       </div>
                     )}
                   </div>
                 )}
 
                 {/* Botões de Ação */}
-                <div className="pt-4 border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div className="pt-6 border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-3">
                   <div className="text-xs text-[#4B5563]">
                     {!isStep1Complete ? (
                       <span>{t.landing.funnelPromptStep1}</span>
                     ) : !isStep2Complete ? (
                       <span>{t.landing.funnelPromptStep2}</span>
                     ) : (
-                      <span className="text-emerald-700 font-semibold inline-flex items-center gap-1.5">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      <span className="text-[#1F2937] font-semibold inline-flex items-center gap-1.5">
+                        <CheckCircle2 className="w-4 h-4 text-[#0F766E]" />
                         {t.landing.funnelPromptReady}
                       </span>
                     )}
@@ -853,7 +770,7 @@ export default function BemVindo() {
                   <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                     <Link
                       to="/previa"
-                      className="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-gray-50 border border-[#E5E7EB] hover:border-[#0F766E] text-[#1F2937] text-xs font-semibold rounded-xl transition-colors inline-flex items-center justify-center gap-1.5"
+                      className="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-gray-50 border border-[#E5E7EB] hover:border-[#0F766E] text-[#1F2937] text-xs font-semibold rounded-full transition-colors inline-flex items-center justify-center gap-1.5"
                     >
                       <span>{t.landing.btnSeePlatform}</span>
                     </Link>
@@ -861,7 +778,7 @@ export default function BemVindo() {
                     <button
                       type="button"
                       onClick={() => setModalEspecialistaOpen(true)}
-                      className="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-gray-50 border border-[#E5E7EB] hover:border-[#0F766E] text-[#1F2937] text-xs font-semibold rounded-xl transition-colors inline-flex items-center justify-center gap-1.5"
+                      className="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-gray-50 border border-[#E5E7EB] hover:border-[#0F766E] text-[#1F2937] text-xs font-semibold rounded-full transition-colors inline-flex items-center justify-center gap-1.5"
                     >
                       <MessageSquare className="w-3.5 h-3.5 text-[#0F766E]" />
                       <span>{t.landing.btnRequestDemo}</span>
@@ -871,7 +788,7 @@ export default function BemVindo() {
                       type="button"
                       onClick={handleContinue}
                       disabled={!canContinue}
-                      className="w-full sm:w-auto px-6 py-2.5 bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold text-xs sm:text-sm rounded-xl shadow-xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+                      className="w-full sm:w-auto px-6 py-2.5 bg-[#1F2937] hover:bg-[#0F766E] text-[#F7F7F5] font-semibold text-xs sm:text-sm rounded-full shadow-xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                     >
                       <span>{t.landing.btnTestFree}</span>
                       <ArrowRight className="w-4 h-4" />
@@ -886,11 +803,11 @@ export default function BemVindo() {
 
       {/* Rodapé sóbrio */}
       <footer className="w-full border-t border-[#E5E7EB] bg-white py-8 mt-auto">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 space-y-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 space-y-6">
           {/* Linha superior: Marca e links */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-[#1F2937] tracking-wider uppercase">
+              <span className="text-xs font-bold text-[#1F2937] tracking-[0.18em] uppercase">
                 {t.common.appName}
               </span>
             </div>
@@ -929,9 +846,9 @@ export default function BemVindo() {
             <button
               type="button"
               onClick={() => setModalProtecaoOpen(true)}
-              className="inline-flex items-center gap-1.5 text-xs text-[#6B7280] hover:text-[#0F766E] transition-colors group cursor-pointer focus:outline-none"
+              className="inline-flex items-center gap-1.5 text-xs text-[#6B7280] hover:text-[#0F766E] transition-colors group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] rounded"
             >
-              <ShieldCheck className="w-4 h-4 text-[#0F766E] group-hover:scale-105 transition-transform shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-[#0F766E] shrink-0" />
               <span className="underline decoration-dotted underline-offset-4 group-hover:decoration-solid">
                 {t.landing.footerAboutProtection}
               </span>
@@ -987,7 +904,7 @@ export default function BemVindo() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp VivaVarejo"
-                className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border border-[#E5E7EB] bg-white text-[#374151] hover:text-[#0F766E] hover:border-[#0F766E] transition-colors leading-none"
+                className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full border border-[#E5E7EB] bg-white text-[#374151] hover:text-[#0F766E] hover:border-[#0F766E] transition-colors leading-none"
               >
                 <svg
                   className="w-3.5 h-3.5 fill-current shrink-0"
@@ -1001,7 +918,7 @@ export default function BemVindo() {
             </div>
 
             {/* E-mail de dúvidas */}
-            <div className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#E5E7EB] bg-white leading-none shrink-0 self-start md:self-auto">
+            <div className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[#E5E7EB] bg-white leading-none shrink-0 self-start md:self-auto">
               <Mail className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
               <span className="text-[#6B7280] text-xs leading-none">
                 {t.landing.footerQuestions}
@@ -1029,7 +946,7 @@ export default function BemVindo() {
               <span>
                 © {new Date().getFullYear()} VivaVarejo. {t.common.allRightsReserved}
               </span>
-              <span className="font-mono font-bold bg-teal-50 text-[#0F766E] px-1.5 py-0.5 rounded border border-teal-200 text-[10px]">
+              <span className="font-mono font-bold text-[#0F766E] text-[10px]">
                 {APP_VERSION_LABEL}
               </span>
             </div>
