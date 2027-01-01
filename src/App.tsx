@@ -29,6 +29,7 @@ import Comercial from './pages/Comercial'
 import AdmRh from './pages/AdmRh'
 import Privacidade from './pages/Privacidade'
 import Termos from './pages/Termos'
+import ModeloNovoPage from './pages/ModeloNovo'
 
 const DocumentTitleSync = () => {
   const location = useLocation()
@@ -194,6 +195,7 @@ const App = () => (
               <Route path="/bem-vindo" element={<BemVindo />} />
               <Route path="/privacidade" element={<Privacidade />} />
               <Route path="/termos" element={<Termos />} />
+              <Route path="/modelo-novo" element={<ModeloNovoPage />} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
