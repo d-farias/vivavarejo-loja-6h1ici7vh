@@ -119,17 +119,6 @@ export default function Termos() {
             </p>
           </div>
 
-          {/* 5. Disponibilidade do Serviço e Período de Teste */}
-          <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 sm:p-8 shadow-xs space-y-3">
-            <div className="flex items-center gap-2 text-[#0F766E]">
-              <Building className="w-5 h-5 shrink-0" />
-              <h2 className="text-base sm:text-lg font-bold text-[#1F2937]">
-                {term.section4Title}
-              </h2>
-            </div>
-            <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">{term.section4Text}</p>
-          </div>
-
           {/* 5. Contato & Suporte Oficial */}
           <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 sm:p-8 shadow-xs space-y-4">
             <div className="flex items-center gap-2 text-[#0F766E]">

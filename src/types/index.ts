@@ -17,9 +17,6 @@ export interface User extends RecordModel {
   ativo?: boolean
   primeiro_acesso_notificado?: boolean
   segmento?: string // Segmento do varejo selecionado pelo usuário
-  is_trial?: boolean
-  trial_expires_at?: string // ISO date string
-  trial_started_at?: string // ISO date string
   created: string
   updated: string
   expand?: {

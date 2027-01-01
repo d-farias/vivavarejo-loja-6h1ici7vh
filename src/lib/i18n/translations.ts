@@ -240,16 +240,13 @@ export const translations = {
         'O usuário é o único responsável pela veracidade, exatidão e licitude dos dados, fotos, relatórios e parâmetros operacionais inseridos no sistema. É vedado o uso da plataforma para inserção de conteúdo ilícito, difamatório ou que viole direitos de terceiros.',
       section3Title: '3. Propriedade Intelectual e Uso Permitido',
       section3Text:
-        'A plataforma VivaVarejo, sua marca, códigos-fonte, arquitetura, fluxos operacionais, interfaces e materiais são obras protegidas pela legislação de direitos autorais e propriedade intelectual. O acesso — inclusive em ambientes demonstrativos (prévia) e durante períodos de teste gratuito (trial) — concede ao usuário uma autorização de uso pessoal, temporária, revogável, limitada e não exclusiva, restrita à avaliação e à operação autorizada.',
+        'A plataforma VivaVarejo, sua marca, códigos-fonte, arquitetura, fluxos operacionais, interfaces e materiais são obras protegidas pela legislação de direitos autorais e propriedade intelectual. O acesso — inclusive em ambientes demonstrativos (prévia) — concede ao usuário uma autorização de uso pessoal, temporária, revogável, limitada e não exclusiva, restrita à operação autorizada.',
       section3Vedações:
         'São expressamente vedados: (a) copiar, modificar, distribuir, licenciar ou comercializar qualquer elemento da plataforma; (b) utilizar telas, metodologias ou fluxos para conceber, aprimorar ou desenvolver solução própria ou de terceiros com fins concorrenciais; (c) realizar engenharia reversa, descompilação ou tentativa de obtenção do código-fonte; (d) contornar mecanismos de autenticação e segurança; (e) acessar ambientes de outros clientes; (f) remover menções de autoria e marca da VivaVarejo.',
       sectionProtectionTitle: '4. Proteção do Conteúdo do Cliente',
       sectionProtectionText:
         'Todo o conteúdo, fotos de auditoria, cadastros de colaboradores, produtos, rotinas e registros operacionais inseridos pelo cliente ou sua equipe permanecem de propriedade exclusiva do cliente. A VivaVarejo utiliza tais dados unicamente na medida necessária para viabilizar o funcionamento da plataforma e prestar o serviço contratado, mantendo estrito isolamento lógico entre contas de diferentes clientes. O cliente declara deter a devida autorização para a inserção de quaisquer dados de terceiros ou colaboradores.',
-      section4Title: '5. Disponibilidade do Serviço e Período de Teste',
-      section4Text:
-        'Empenhamos os melhores esforços para assegurar máxima disponibilidade contínua da plataforma. Janelas de manutenção preventiva ocorrerão com aviso prévio. Ao término de períodos de teste gratuito (trial), as funcionalidades de criação e edição poderão ser bloqueadas, permanecendo os dados cadastrados preservados conforme nossa política de retenção para eventual continuidade da contratação.',
-      section5Title: '6. Contato & Suporte Oficial',
+      section5Title: '5. Contato & Suporte Oficial',
       section5Text:
         'Para esclarecer dúvidas operacionais, suporte técnico ou informações contratuais:',
       backToHome: 'Voltar à página inicial',
@@ -744,16 +741,13 @@ export const translations = {
         'The user is solely responsible for the truthfulness, accuracy, and legality of data, photos, reports, and operational parameters entered into the system. Using the platform to enter unlawful, defamatory content, or violate third-party rights is strictly prohibited.',
       section3Title: '3. Intellectual Property & Permitted Use',
       section3Text:
-        'The VivaVarejo platform, its trademark, source code, architecture, operational flows, interfaces, and materials are works protected by copyright and intellectual property laws. Access — including preview demonstration environments and 14-day free trial periods — grants a personal, temporary, revocable, limited, and non-exclusive authorization strictly for authorized evaluation and operation.',
+        'The VivaVarejo platform, its trademark, source code, architecture, operational flows, interfaces, and materials are works protected by copyright and intellectual property laws. Access — including preview demonstration environments — grants a personal, temporary, revocable, limited, and non-exclusive authorization strictly for authorized operation.',
       section3Vedações:
         'It is strictly prohibited to: (a) copy, modify, distribute, license, or commercialize any element of the platform; (b) use screens, methodologies, or flows to design, improve, or build competing solutions; (c) reverse engineer, decompile, or attempt to extract source code; (d) bypass authentication and security measures; (e) access environments of other customers; (f) remove copyright or VivaVarejo marks.',
       sectionProtectionTitle: '4. Customer Content Protection',
       sectionProtectionText:
         'All content, audit photos, employee records, products, routines, and operational records entered by the customer remain the exclusive property of the customer. VivaVarejo uses such data solely to operate the platform and deliver the service, maintaining strict logical separation between customer accounts. The customer declares having proper authorization to input third-party or employee data.',
-      section4Title: '5. Service Availability & Free Trial Period',
-      section4Text:
-        'We make best efforts to ensure maximum continuous availability. At the end of free trial periods, create and edit actions may be locked, while stored data is retained according to our retention policy for future service continuation.',
-      section5Title: '6. Official Contact & Support',
+      section5Title: '5. Official Contact & Support',
       section5Text: 'To clarify operational doubts, technical support, or contractual information:',
       backToHome: 'Back to Home',
       goToPrivacy: 'Read the Privacy Policy',

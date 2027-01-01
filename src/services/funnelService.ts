@@ -4,8 +4,6 @@ import { getOrCreateSessionId, detectarOrigem } from './analyticsService'
 
 export const VERSAO_TERMOS_ATUAL = 'v1.0 — 2025'
 export const VERSAO_PRIVACIDADE_ATUAL = 'v1.0 — 2025'
-export const DURACAO_TRIAL_DIAS = 14
-export const MAX_USUARIOS_TRIAL = 5
 
 export interface RegistrarConsentimentoParams {
   userId?: string
@@ -27,15 +25,6 @@ export interface RegistrarEventoFunilParams {
   perfil?: string
   segmento?: string
   detalhes?: Record<string, unknown>
-}
-
-export interface StatusTrial {
-  isTrial: boolean
-  diasRestantes: number
-  expirado: boolean
-  expiresAt: Date | null
-  startedAt: Date | null
-  diaDoTeste: number
 }
 
 export const funnelService = {
@@ -93,82 +82,6 @@ export const funnelService = {
       // Falha silenciosa para não quebrar a navegação
       console.warn(`[funnelService] Falha ao registrar evento '${params.evento}':`, err)
       return null
-    }
-  },
-
-  /**
-   * Calcula o status do trial de 14 dias para um usuário
-   */
-  calcularStatusTrial(
-    user:
-      | {
-          is_trial?: boolean
-          trial_expires_at?: string
-          trial_started_at?: string
-          created?: string
-          email?: string
-        }
-      | null
-      | undefined,
-  ): StatusTrial {
-    if (!user) {
-      return {
-        isTrial: false,
-        diasRestantes: 0,
-        expirado: false,
-        expiresAt: null,
-        startedAt: null,
-        diaDoTeste: 0,
-      }
-    }
-
-    // Se o usuário não é trial explicitly, checa se tem expires_at ou is_trial flag
-    const isTrial = Boolean(user.is_trial || user.trial_expires_at)
-    if (!isTrial) {
-      return {
-        isTrial: false,
-        diasRestantes: 0,
-        expirado: false,
-        expiresAt: null,
-        startedAt: null,
-        diaDoTeste: 0,
-      }
-    }
-
-    const agora = new Date()
-    let expiresAt: Date
-    let startedAt: Date
-
-    if (user.trial_expires_at) {
-      expiresAt = new Date(user.trial_expires_at)
-    } else {
-      startedAt = user.trial_started_at
-        ? new Date(user.trial_started_at)
-        : user.created
-          ? new Date(user.created)
-          : new Date()
-      expiresAt = new Date(startedAt.getTime() + DURACAO_TRIAL_DIAS * 24 * 60 * 60 * 1000)
-    }
-
-    startedAt = user.trial_started_at
-      ? new Date(user.trial_started_at)
-      : user.created
-        ? new Date(user.created)
-        : new Date(expiresAt.getTime() - DURACAO_TRIAL_DIAS * 24 * 60 * 60 * 1000)
-
-    const msRestantes = expiresAt.getTime() - agora.getTime()
-    const diasRestantes = Math.max(0, Math.ceil(msRestantes / (1000 * 60 * 60 * 24)))
-    const msCorridos = agora.getTime() - startedAt.getTime()
-    const diaDoTeste = Math.min(14, Math.max(1, Math.floor(msCorridos / (1000 * 60 * 60 * 24)) + 1))
-    const expirado = msRestantes <= 0
-
-    return {
-      isTrial: true,
-      diasRestantes,
-      expirado,
-      expiresAt,
-      startedAt,
-      diaDoTeste,
     }
   },
 

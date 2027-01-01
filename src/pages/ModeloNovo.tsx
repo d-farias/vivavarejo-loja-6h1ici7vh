@@ -124,7 +124,7 @@ const ModeloNovoPage = () => {
                 className="rounded-full bg-[#1F2937] text-[#F7F7F5] hover:bg-[#0F766E] px-8"
                 asChild
               >
-                <Link to="/teste">Criar conta grátis</Link>
+                <Link to="/signup">Criar conta grátis</Link>
               </Button>
               <Button
                 size="lg"
@@ -361,7 +361,7 @@ const ModeloNovoPage = () => {
           <div className="max-w-6xl mx-auto px-4 sm:px-8 py-16 sm:py-20">
             <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
               <Link
-                to="/teste"
+                to="/signup"
                 className="text-sm font-semibold text-[#1F2937] underline underline-offset-8 decoration-[#0F766E] hover:text-[#0F766E] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               >
                 Criar conta grátis

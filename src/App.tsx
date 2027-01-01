@@ -19,7 +19,7 @@ import Admin from './pages/Admin'
 import Promotores from './pages/Promotores'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
-import SignupTrialPage from './pages/SignupTrial'
+
 import PreviewPlataforma from './pages/PreviewPlataforma'
 import BemVindo from './pages/BemVindo'
 import NotFound from './pages/NotFound'
@@ -185,8 +185,9 @@ const App = () => (
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />
                 <Route path="/cadastro" element={<Signup />} />
-                <Route path="/teste" element={<SignupTrialPage />} />
-                <Route path="/signup-trial" element={<SignupTrialPage />} />
+                {/* /teste e /signup-trial foram desativadas — redirecionam para /bem-vindo */}
+                <Route path="/teste" element={<Navigate to="/bem-vindo" replace />} />
+                <Route path="/signup-trial" element={<Navigate to="/bem-vindo" replace />} />
               </Route>
 
               {/* Public External Landing Page, Preview & Legal */}

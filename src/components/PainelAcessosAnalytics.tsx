@@ -149,7 +149,7 @@ export const PainelAcessosAnalytics: React.FC = () => {
         </div>
       )}
 
-      {/* NOVO BLOCO: FUNIL DA JORNADA B2B (Prévia sem cadastro → Teste 14 dias → Demonstração → Contratação) */}
+      {/* NOVO BLOCO: FUNIL DA JORNADA B2B (Prévia sem cadastro → Criação de conta → Demonstração → Contratação) */}
       <div className="bg-white border border-[#E5E7EB] rounded-xl p-5 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]">
           <div>
@@ -162,7 +162,7 @@ export const PainelAcessosAnalytics: React.FC = () => {
               </h3>
             </div>
             <p className="text-xs text-[#6B7280] mt-0.5">
-              Etapas oficiais: Prévia Demonstrativa → Cadastro do Teste → Primeiro Acesso → Ciclo
+              Etapas oficiais: Prévia Demonstrativa → Criação de Conta → Primeiro Acesso → Ciclo
               Completo (4 Pilares) → Solicitação de Demonstração
             </p>
           </div>
@@ -189,13 +189,13 @@ export const PainelAcessosAnalytics: React.FC = () => {
           {/* Etapa 2: Iniciou/Criou Conta */}
           <div className="p-3.5 rounded-xl border border-gray-200 bg-[#F7F7F5] space-y-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
-              2. Criou Conta Teste
+              2. Criou Conta
             </span>
             <div className="text-2xl font-extrabold text-[#0F766E]">
               {loading ? '...' : metricasFunil.contagem['criou_conta'] || 0}
             </div>
             <p className="text-[10px] text-[#6B7280]">
-              Cadastros no teste de 14 dias com termos aceitos
+              Cadastros criados com termos e privacidade aceitos
             </p>
           </div>
 
@@ -509,8 +509,8 @@ export const PainelAcessosAnalytics: React.FC = () => {
               Nenhum login registrado no período selecionado.
             </p>
             <p className="text-[11px] text-[#9CA3AF]">
-              Logins de contas de teste/demo e de parceiros externos aparecem aqui automaticamente.
-              Acessos do gestor geral Dfarias são excluídos.
+              Logins de contas demo e de parceiros externos aparecem aqui automaticamente. Acessos
+              do gestor geral Dfarias são excluídos.
             </p>
           </div>
         ) : (

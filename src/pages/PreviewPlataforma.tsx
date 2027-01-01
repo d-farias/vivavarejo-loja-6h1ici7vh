@@ -166,10 +166,10 @@ export default function PreviewPlataforma() {
               {isEn ? 'Read-only preview' : 'Modo somente-leitura'}
             </span>
             <Link
-              to="/teste"
+              to="/signup"
               className="px-3 py-1 bg-[#0F766E] hover:bg-[#115E59] text-white font-bold rounded text-xs transition-colors shadow-2xs"
             >
-              {isEn ? 'Start 14-day trial' : 'Testar por 14 dias'}
+              {isEn ? 'Create free account' : 'Criar conta grátis'}
             </Link>
           </div>
         </div>
@@ -195,11 +195,11 @@ export default function PreviewPlataforma() {
           <nav className="flex items-center gap-2 sm:gap-3 text-xs font-medium">
             <LanguageSelector />
             <Link
-              to="/teste"
+              to="/signup"
               className="px-4 py-2 bg-[#0F766E] hover:bg-[#115E59] text-white font-bold rounded-lg transition-colors shadow-2xs inline-flex items-center gap-1.5"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{isEn ? 'TRY FOR FREE' : 'TESTAR GRATUITAMENTE'}</span>
+              <span>{isEn ? 'CREATE FREE ACCOUNT' : 'CRIAR CONTA GRÁTIS'}</span>
             </Link>
           </nav>
         </div>
@@ -413,8 +413,8 @@ export default function PreviewPlataforma() {
               </div>
               <p className="leading-tight text-[11px]">
                 {isEn
-                  ? 'Editing, exporting, system configurations, and real customer data are strictly locked. To manage your real team, start the 14-day evaluation.'
-                  : 'Edição, exclusão, exportação, configurações e dados de clientes reais estão bloqueados. Para operar com sua equipe, inicie o teste de 14 dias.'}
+                  ? 'Editing, exporting, system configurations, and real customer data are strictly locked. To manage your real team, create your free account.'
+                  : 'Edição, exclusão, exportação, configurações e dados de clientes reais estão bloqueados. Para operar com sua equipe, crie sua conta grátis.'}
               </p>
             </div>
           </div>
@@ -564,10 +564,10 @@ export default function PreviewPlataforma() {
               </div>
 
               <Link
-                to="/teste"
+                to="/signup"
                 className="w-full sm:w-auto px-5 py-2.5 bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-bold uppercase tracking-wide rounded-xl shadow-xs transition-colors inline-flex items-center justify-center gap-1.5"
               >
-                <span>{isEn ? 'Try with your own data' : 'Experimentar com dados reais'}</span>
+                <span>{isEn ? 'Use with your own data' : 'Usar com meus dados'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -582,22 +582,22 @@ export default function PreviewPlataforma() {
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1F2937] tracking-tight">
               {isEn
-                ? 'Liked what you saw? Try VivaVarejo with your team for 14 days.'
-                : 'Gostou do que viu? Experimente a VivaVarejo com sua equipe por 14 dias.'}
+                ? 'Liked what you saw? Create your free VivaVarejo account.'
+                : 'Gostou do que viu? Crie sua conta grátis na VivaVarejo.'}
             </h2>
             <p className="text-sm text-[#4B5563] leading-relaxed">
               {isEn
-                ? 'No credit card required. Immediate access. Up to 5 team members to organize priorities and track retail routines.'
-                : 'Sem cartão de crédito. Acesso imediato após o cadastro. Até 5 integrantes na sua equipe para organizar prioridades e acompanhar a execução.'}
+                ? 'No subscription. Start with the lean account — Meu Dia plus one module — and pay via Pix only when you expand space or use AI.'
+                : 'Sem assinatura. Comece com a conta enxuta — Meu Dia + 1 módulo — e pague via Pix apenas quando ampliar espaço ou usar IA.'}
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-md mx-auto">
             <Link
-              to="/teste"
+              to="/signup"
               className="w-full sm:w-auto px-7 py-3.5 bg-[#0F766E] hover:bg-[#115E59] text-white font-bold text-sm tracking-wide uppercase rounded-xl shadow-xs transition-all hover:scale-[1.01] inline-flex items-center justify-center gap-2"
             >
-              <span>{isEn ? 'TRY FOR FREE' : 'TESTAR GRATUITAMENTE'}</span>
+              <span>{isEn ? 'CREATE FREE ACCOUNT' : 'CRIAR CONTA GRÁTIS'}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -608,14 +608,15 @@ export default function PreviewPlataforma() {
                 ? 'Prefer to explore the platform with our team?'
                 : 'Prefere conhecer a plataforma com nossa equipe?'}
             </p>
-            <button
-              type="button"
-              onClick={() => setModalDemoOpen(true)}
-              className="font-bold text-[#0F766E] hover:underline uppercase tracking-wide inline-flex items-center gap-1 cursor-pointer"
+            <a
+              href="https://wa.me/5548991817542"
+              target="_blank"
+              rel="noreferrer"
+              className="font-bold text-[#0F766E] hover:underline uppercase tracking-wide inline-flex items-center gap-1"
             >
               <MessageSquare className="w-3.5 h-3.5" />
-              <span>{isEn ? 'REQUEST A DEMO' : 'SOLICITAR DEMONSTRAÇÃO'}</span>
-            </button>
+              <span>{isEn ? 'TALK TO US' : 'FALE COM A GENTE'}</span>
+            </a>
           </div>
         </div>
       </main>
