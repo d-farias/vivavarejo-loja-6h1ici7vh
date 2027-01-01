@@ -529,6 +529,141 @@ export default function BemVindo() {
           </div>
         </section>
 
+        {/* 8. CAIXA DE VALORES: espaço + IA por uso (informativa, sem checkout) */}
+        <section className="py-20 sm:py-28 px-4 sm:px-8 bg-white border-b border-[#E5E7EB]">
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-[#F7F7F5] border border-[#E5E7EB] rounded-2xl p-6 sm:p-10 space-y-10">
+              {/* Cabeçalho da seção */}
+              <div className="text-center space-y-3">
+                <p className="text-xs uppercase tracking-[0.3em] text-[#6B7280]">
+                  {t.landing.valoresTitle}
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-bold text-[#1F2937] tracking-tight">
+                  {t.landing.valoresSpaceTitle}
+                </h2>
+              </div>
+
+              {/* Parte 1 — Tabela de Espaço */}
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm min-w-[480px]">
+                  <caption className="sr-only">{t.landing.valoresSpaceTitle}</caption>
+                  <thead>
+                    <tr className="border-b border-[#E5E7EB] text-left">
+                      <th
+                        scope="col"
+                        className="py-3 pr-4 text-xs font-bold uppercase tracking-wider text-[#6B7280]"
+                      >
+                        {t.landing.valoresColItem}
+                      </th>
+                      <th
+                        scope="col"
+                        className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-[#6B7280]"
+                      >
+                        {t.landing.valoresColFree}
+                      </th>
+                      <th
+                        scope="col"
+                        className="py-3 pl-4 text-xs font-bold uppercase tracking-wider text-[#0F766E]"
+                      >
+                        {t.landing.valoresColExpansion}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-[#1F2937]">
+                    {(
+                      [
+                        [t.landing.valoresItemUsuarios, '2', t.landing.valoresExpUsuarios],
+                        [t.landing.valoresItemLojas, '1', t.landing.valoresExpLojas],
+                        [
+                          t.landing.valoresItemModulos,
+                          t.landing.valoresFreeModulos,
+                          t.landing.valoresExpModulos,
+                        ],
+                        [t.landing.valoresItemRegistros, '50', t.landing.valoresExpRegistros],
+                        [t.landing.valoresItemFotos, '200', t.landing.valoresExpFotos],
+                      ] as const
+                    ).map(([item, gratis, expansao]) => (
+                      <tr key={item} className="border-b border-[#E5E7EB] last:border-0">
+                        <th
+                          scope="row"
+                          className="py-3.5 pr-4 text-left font-semibold text-[#1F2937] whitespace-nowrap"
+                        >
+                          {item}
+                        </th>
+                        <td className="py-3.5 px-4 font-semibold text-[#1F2937] whitespace-nowrap">
+                          {gratis}
+                        </td>
+                        <td className="py-3.5 pl-4 font-semibold text-[#0F766E] whitespace-nowrap">
+                          {expansao}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Parte 2 — IA por uso */}
+              <div className="space-y-4 pt-6 border-t border-[#E5E7EB]">
+                <h3 className="text-lg font-bold text-[#1F2937] tracking-tight">
+                  {t.landing.valoresAiTitle}
+                </h3>
+                <ul role="list" className="divide-y divide-[#E5E7EB]">
+                  {(
+                    [
+                      [t.landing.valoresAiValidade, t.landing.valoresPrecoValidade],
+                      [t.landing.valoresAiResumo, t.landing.valoresPrecoResumo],
+                      [t.landing.valoresAiAgente, t.landing.valoresPrecoAgente],
+                      [t.landing.valoresAiPerdas, t.landing.valoresPrecoPerdas],
+                    ] as const
+                  ).map(([servico, preco]) => (
+                    <li key={servico} className="py-3 flex items-baseline justify-between gap-4">
+                      <span className="text-sm font-medium text-[#1F2937]">{servico}</span>
+                      <span className="text-sm font-bold font-mono text-[#0F766E] shrink-0">
+                        {preco}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Notas finas */}
+              <div className="space-y-2 pt-6 border-t border-[#E5E7EB]">
+                <p className="text-[11px] text-[#9CA3AF] leading-relaxed">
+                  {t.landing.valoresNote1}
+                </p>
+                <p className="text-[11px] text-[#9CA3AF] leading-relaxed">
+                  {t.landing.valoresNote2}
+                </p>
+                <p className="text-[11px] text-[#9CA3AF] leading-relaxed">
+                  {t.landing.valoresNote3}
+                </p>
+                <p className="text-[11px] text-[#6B7280] font-medium leading-relaxed pt-1">
+                  {t.landing.valoresPaymentPix}
+                </p>
+              </div>
+
+              {/* Links discretos para Termos e Privacidade */}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-6 border-t border-[#E5E7EB] text-xs">
+                <Link
+                  to="/termos"
+                  className="text-[#6B7280] hover:text-[#0F766E] font-medium transition-colors underline decoration-dotted underline-offset-4"
+                >
+                  {t.landing.footerTermsOfUse}
+                </Link>
+                <span className="text-gray-300 leading-none" aria-hidden="true">
+                  •
+                </span>
+                <Link
+                  to="/privacidade"
+                  className="text-[#6B7280] hover:text-[#0F766E] font-medium transition-colors underline decoration-dotted underline-offset-4"
+                >
+                  {t.landing.footerPrivacyPolicy}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* 7. Funil de interesse em 2 passos: PF/PJ e Segmento (ocultado para o Gestor Geral) */}
         {!isGestorGeral && (
           <section id="opcao-interesse" className="py-20 sm:py-28 px-4 sm:px-8 bg-[#F7F7F5]">
