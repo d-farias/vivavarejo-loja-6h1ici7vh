@@ -67,7 +67,8 @@ import { fornecedoresService } from '../services/fornecedores'
 import { promotoresService } from '../services/promotores'
 import { visitasPromotorService, rotinasPromotorService } from '../services/visitasPromotor'
 import type { Fornecedor, Promotor, VisitaPromotor, RotinaPromotor } from '../types'
-import { Handshake, FileSpreadsheet } from 'lucide-react'
+import { Handshake, FileSpreadsheet, Wallet } from 'lucide-react'
+import { useI18n } from '@/lib/i18n/context'
 import { RelatorioLojaLoja } from '../components/RelatorioLojaLoja'
 import { MaterialVendaAba } from '../components/MaterialVendaAba'
 import { rotinasService, execucoesService } from '../services/rotinas'
@@ -77,6 +78,9 @@ import { ContatosAtendimentoModal } from '../components/ContatosAtendimentoModal
 import { AuditoriaAba } from '../components/AuditoriaAba'
 import { ProtecaoDadosSecao } from '../components/ProtecaoDadosSecao'
 import { PainelAcessosAnalytics } from '../components/PainelAcessosAnalytics'
+import LiberacoesPixAdmin from '../components/LiberacoesPixAdmin'
+import { PlanoProvider } from '../context/PlanoContext'
+import { useLimiteGate } from '../hooks/useLimiteGate'
 import { ShieldCheck, History, Activity } from 'lucide-react'
 
 type TabType =
@@ -92,6 +96,7 @@ type TabType =
   | 'funcionarios'
   | 'promotores'
   | 'usuarios'
+  | 'pix'
   | 'auditoria'
   | 'protecao_dados'
 
@@ -1230,6 +1235,24 @@ export default function Admin() {
           >
             <History className="w-4 h-4 text-emerald-600" />
             <span>Auditoria</span>
+          </button>
+        )}
+
+        {/* Liberações Pix pendentes (monetização espaço + créditos, Opção B — Pix manual) */}
+        {isGestorGeral && (
+          <button
+            onClick={() => {
+              setActiveTab('pix')
+              setSearchTerm('')
+            }}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
+              activeTab === 'pix'
+                ? 'border-[#0F766E] text-[#0F766E]'
+                : 'border-transparent text-[#6B7280] hover:text-[#1F2937]'
+            }`}
+          >
+            <Wallet className="w-4 h-4 text-[#0F766E]" />
+            <span>{t.adminPixTitulo}</span>
           </button>
         )}
 
@@ -2603,6 +2626,8 @@ export default function Admin() {
           )}
 
           {/* ======================= ABA AUDITORIA ======================= */}
+          {activeTab === 'pix' && isGestorGeral && <LiberacoesPixAdmin />}
+
           {activeTab === 'auditoria' && (isAdminGeral || isAdmRede) && (
             <AuditoriaAba
               lojas={lojas}

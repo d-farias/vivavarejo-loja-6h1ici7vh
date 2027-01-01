@@ -637,10 +637,10 @@ export default function BemVindo() {
                 <ul role="list" className="divide-y divide-[#E5E7EB]">
                   {(
                     [
-                      [t.landing.valoresAiValidade, t.landing.valoresPrecoValidade],
-                      [t.landing.valoresAiResumo, t.landing.valoresPrecoResumo],
-                      [t.landing.valoresAiAgente, t.landing.valoresPrecoAgente],
-                      [t.landing.valoresAiPerdas, t.landing.valoresPrecoPerdas],
+                      [t.landing.valoresAiValidade, valorPrecoValidade],
+                      [t.landing.valoresAiResumo, valorPrecoResumo],
+                      [t.landing.valoresAiAgente, valorPrecoAgente],
+                      [t.landing.valoresAiPerdas, valorPrecoPerdas],
                     ] as const
                   ).map(([servico, preco]) => (
                     <li key={servico} className="py-3 flex items-baseline justify-between gap-4">
@@ -673,7 +673,7 @@ export default function BemVindo() {
                   {t.landing.valoresNote3}
                 </p>
                 <p className="text-[11px] text-[#6B7280] font-medium leading-relaxed pt-1">
-                  {t.landing.valoresPaymentPix}
+                  {emIngles ? t.landing.valoresNotaEn : t.landing.valoresPaymentPix}
                 </p>
               </div>
 

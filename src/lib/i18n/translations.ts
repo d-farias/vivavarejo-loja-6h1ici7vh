@@ -63,6 +63,8 @@ export const translations = {
       // Gates de limite (bloqueio de criação)
       limiteAtingidoTitulo: 'Limite do plano atingido',
       limiteAtingidoDesc: 'Você atingiu o limite atual deste item na sua conta.',
+      // Menu
+      meuPlanoMenu: 'Meu Plano',
       login: 'Entrar',
       signup: 'Criar conta',
       register: 'Cadastrar',
@@ -622,6 +624,8 @@ export const translations = {
       // Usage limit gates (creation blocks)
       limiteAtingidoTitulo: 'Plan limit reached',
       limiteAtingidoDesc: 'You reached the current limit for this item on your account.',
+      // Menu
+      meuPlanoMenu: 'My Plan',
       login: 'Sign In',
       signup: 'Create Account',
       register: 'Sign Up',

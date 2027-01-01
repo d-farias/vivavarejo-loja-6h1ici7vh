@@ -40,7 +40,7 @@ interface AmpliarPlanoModalProps {
 }
 
 export default function AmpliarPlanoModal({ open, onClose, item }: AmpliarPlanoModalProps) {
-  const { t } = useI18n() as unknown as { t: AppTranslations }
+  const { t, locale } = useI18n() as unknown as { t: AppTranslations; locale: 'pt' | 'en' }
   const { toast } = useToast()
   const { uso, limites, recarregar } = usePlano()
   const { user } = useAuth()
@@ -48,7 +48,7 @@ export default function AmpliarPlanoModal({ open, onClose, item }: AmpliarPlanoM
   const [solicitado, setSolicitado] = useState(false)
 
   const brl = BRL_PRICES[item] ?? 0
-  const emEn = t.lang === 'en-US' || t.lang === 'en'
+  const emEn = locale === 'en'
   const valorFmt = emEn ? formatUsd(convertBrlToUsd(brl)) : formatBrl(brl)
 
   const atual = uso?.[item] ?? 0

@@ -25,13 +25,13 @@ const ITENS: { id: ItemAmpliavel; pt: string; en: string }[] = [
 ]
 
 export default function MeuPlano() {
-  const { t } = useI18n() as unknown as { t: AppTranslations }
+  const { t, locale } = useI18n() as unknown as { t: AppTranslations; locale: 'pt' | 'en' }
   const { user } = useAuth()
   const { limites, uso } = usePlano()
   const { toast } = useToast()
   const [itemModal, setItemModal] = useState<ItemAmpliavel | null>(null)
 
-  const emEn = t.lang === 'en-US' || t.lang === 'en'
+  const emEn = locale === 'en'
 
   useEffect(() => {
     document.title = 'VivaVarejo'

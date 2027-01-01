@@ -28,6 +28,7 @@ import {
   TrendingUp,
   SlidersHorizontal,
   Users,
+  CreditCard,
 } from 'lucide-react'
 import { ChangePasswordModal } from '@/components/ChangePasswordModal'
 import { FalarEspecialistaModal } from '@/components/FalarEspecialistaModal'
@@ -137,6 +138,9 @@ export default function Layout() {
     { to: '/comercial', label: t.nav.comercialLoja, icon: TrendingUp },
     { to: '/adm-rh', label: t.nav.admRh, icon: Users },
     { to: '/rotinas', label: t.nav.rotinasPadroes, icon: ListChecks },
+    ...(!isGestorGeralUser(user)
+      ? [{ to: '/meu-plano', label: t.common.meuPlanoMenu, icon: CreditCard }]
+      : []),
   ]
 
   const navLinksRede = [
@@ -155,6 +159,9 @@ export default function Layout() {
             icon: GitBranch,
           },
         ]
+      : []),
+    ...(!isGestorGeralUser(user)
+      ? [{ to: '/meu-plano', label: t.common.meuPlanoMenu, icon: CreditCard }]
       : []),
   ]
 
