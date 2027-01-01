@@ -6,7 +6,7 @@
 
 migrate(
   (app) => {
-    const PLAN_LIMITE = {
+    const LIMITE_ENXUTO = {
       usuarios: 2,
       lojas: 1,
       modulos: 1,
@@ -14,32 +14,48 @@ migrate(
       fotos: 200,
     }
 
+    const clientesCol = app.findCollectionByNameOrId('clientes')
+    const usersCol = app.findCollectionByNameOrId('users')
+
+    // Cliente vê apenas os registros da própria conta; perfil 'admin' (Gestor Geral) vê tudo.
+    const PROPRIA_OU_ADMIN =
+      "@request.auth.id != '' && (@request.body.cliente = @request.auth.cliente || @request.auth.perfil = 'admin')"
+    const LISTA_PROPRIA_OU_ADMIN =
+      "@request.auth.id != '' && (cliente = @request.auth.cliente || @request.auth.perfil = 'admin')"
+    const SOMENTE_ADMIN = "@request.auth.id != '' && @request.auth.perfil = 'admin'"
+
     // ---------- plan_limits ----------
-    let planLimits
     try {
-      planLimits = app.findCollectionByNameOrId('plan_limits')
+      app.findCollectionByNameOrId('plan_limits')
     } catch (_) {
-      planLimits = new Collection({
+      const planLimits = new Collection({
         name: 'plan_limits',
         type: 'base',
-        listRule:
-          "@request.auth.id != '' && (@request.auth.perfil = 'admin' || cliente = @request.auth.cliente)",
-        viewRule:
-          "@request.auth.id != '' && (@request.auth.perfil = 'admin' || cliente = @request.auth.cliente)",
-        createRule: "@request.auth.id != '' && @request.auth.perfil = 'admin'",
-        updateRule: "@request.auth.id != '' && @request.auth.perfil = 'admin'",
+        listRule: LISTA_PROPRIA_OU_ADMIN,
+        viewRule: LISTA_PROPRIA_OU_ADMIN,
+        createRule: PROPRIA_OU_ADMIN,
+        updateRule: SOMENTE_ADMIN,
         deleteRule: null,
+        fields: [
+          {
+            name: 'cliente',
+            type: 'relation',
+            required: true,
+            collectionId: clientesCol.id,
+            cascadeDelete: true,
+            maxSelect: 1,
+          },
+          { name: 'max_usuarios', type: 'number', onlyInt: true, min: 1 },
+          { name: 'max_lojas', type: 'number', onlyInt: true, min: 1 },
+          { name: 'max_modulos', type: 'number', onlyInt: true, min: 1 },
+          { name: 'max_registros', type: 'number', onlyInt: true, min: 1 },
+          { name: 'max_fotos', type: 'number', onlyInt: true, min: 1 },
+          { name: 'modulos_ativos', type: 'text', required: false, autogeneratePattern: '' },
+          { name: 'created', type: 'autodate', onCreate: true, onUpdate: false },
+          { name: 'updated', type: 'autodate', onCreate: true, onUpdate: true },
+        ],
+        indexes: ['CREATE UNIQUE INDEX idx_plan_limits_cliente ON plan_limits (cliente)'],
       })
-      planLimits.fields.add(new TextField({ name: 'cliente', required: true, max: 0 }))
-      planLimits.fields.add(new NumberField({ name: 'max_usuarios', onlyInt: true, min: 1 }))
-      planLimits.fields.add(new NumberField({ name: 'max_lojas', onlyInt: true, min: 1 }))
-      planLimits.fields.add(new NumberField({ name: 'max_modulos', onlyInt: true, min: 1 }))
-      planLimits.fields.add(new NumberField({ name: 'max_registros', onlyInt: true, min: 1 }))
-      planLimits.fields.add(new NumberField({ name: 'max_fotos', onlyInt: true, min: 1 }))
-      planLimits.fields.add(
-        new TextField({ name: 'modulos_ativos', max: 0, autogeneratePattern: '' }),
-      )
-      planLimits.indexes = ['CREATE UNIQUE INDEX idx_plan_limits_cliente ON plan_limits (cliente)']
       app.save(planLimits)
     }
 
@@ -50,37 +66,69 @@ migrate(
       const liberacoes = new Collection({
         name: 'liberacoes_pix',
         type: 'base',
-        listRule:
-          "@request.auth.id != '' && (@request.auth.perfil = 'admin' || cliente = @request.auth.cliente)",
-        viewRule:
-          "@request.auth.id != '' && (@request.auth.perfil = 'admin' || cliente = @request.auth.cliente)",
-        createRule:
-          "@request.auth.id != '' && (@request.auth.perfil = 'admin' || cliente = @request.auth.cliente)",
-        updateRule: "@request.auth.id != '' && @request.auth.perfil = 'admin'",
+        listRule: LISTA_PROPRIA_OU_ADMIN,
+        viewRule: LISTA_PROPRIA_OU_ADMIN,
+        createRule: PROPRIA_OU_ADMIN,
+        updateRule: SOMENTE_ADMIN,
         deleteRule: null,
+        fields: [
+          {
+            name: 'cliente',
+            type: 'relation',
+            required: true,
+            collectionId: clientesCol.id,
+            cascadeDelete: true,
+            maxSelect: 1,
+          },
+          {
+            name: 'usuario',
+            type: 'relation',
+            required: false,
+            collectionId: usersCol.id,
+            cascadeDelete: false,
+            maxSelect: 1,
+          },
+          { name: 'item', type: 'text', required: true, max: 20, autogeneratePattern: '' },
+          { name: 'descricao', type: 'text', required: false, max: 200, autogeneratePattern: '' },
+          { name: 'valor_brl', type: 'number', required: false },
+          { name: 'status', type: 'text', required: false, max: 20, autogeneratePattern: '' },
+          {
+            name: 'cliente_nome',
+            type: 'text',
+            required: false,
+            max: 200,
+            autogeneratePattern: '',
+          },
+          {
+            name: 'usuario_nome',
+            type: 'text',
+            required: false,
+            max: 200,
+            autogeneratePattern: '',
+          },
+          {
+            name: 'usuario_email',
+            type: 'text',
+            required: false,
+            max: 200,
+            autogeneratePattern: '',
+          },
+          {
+            name: 'resolvida_por',
+            type: 'text',
+            required: false,
+            max: 200,
+            autogeneratePattern: '',
+          },
+          { name: 'resolvida_em', type: 'text', required: false, max: 40, autogeneratePattern: '' },
+          { name: 'created', type: 'autodate', onCreate: true, onUpdate: false },
+          { name: 'updated', type: 'autodate', onCreate: true, onUpdate: true },
+        ],
+        indexes: [
+          'CREATE INDEX idx_liberacoes_pix_cliente ON liberacoes_pix (cliente)',
+          'CREATE INDEX idx_liberacoes_pix_status ON liberacoes_pix (status)',
+        ],
       })
-      liberacoes.fields.add(
-        new RelationField({
-          name: 'cliente',
-          required: true,
-          collectionId: planLimits.get('fields').getByName('cliente').collectionId || '',
-          maxSelect: 1,
-        }),
-      )
-      liberacoes.fields.add(new TextField({ name: 'item', required: true, max: 20 }))
-      liberacoes.fields.add(new TextField({ name: 'item_label', max: 200 }))
-      liberacoes.fields.add(new NumberField({ name: 'valor_brl' }))
-      liberacoes.fields.add(new NumberField({ name: 'quantidade', onlyInt: true, min: 1 }))
-      liberacoes.fields.add(new TextField({ name: 'status', max: 20 }))
-      liberacoes.fields.add(new TextField({ name: 'solicitante_nome', max: 200 }))
-      liberacoes.fields.add(new TextField({ name: 'solicitante_email', max: 200 }))
-      liberacoes.fields.add(new TextField({ name: 'decisao_nome', max: 200 }))
-      liberacoes.fields.add(new TextField({ name: 'decisao_motivo', max: 500 }))
-      liberacoes.fields.add(new DateField({ name: 'decidido_em' }))
-      liberacoes.indexes = [
-        'CREATE INDEX idx_liberacoes_pix_cliente ON liberacoes_pix (cliente)',
-        'CREATE INDEX idx_liberacoes_pix_status ON liberacoes_pix (status)',
-      ]
       app.save(liberacoes)
     }
 
@@ -95,13 +143,14 @@ migrate(
         0,
       )
       if (existing.length > 0) continue
-      const rec = new Record(planLimits)
+      const planoCol = app.findCollectionByNameOrId('plan_limits')
+      const rec = new Record(planoCol)
       rec.set('cliente', c.id)
-      rec.set('max_usuarios', PLAN_LIMITE.usuarios)
-      rec.set('max_lojas', PLAN_LIMITE.lojas)
-      rec.set('max_modulos', PLAN_LIMITE.modulos)
-      rec.set('max_registros', PLAN_LIMITE.registros)
-      rec.set('max_fotos', PLAN_LIMITE.fotos)
+      rec.set('max_usuarios', LIMITE_ENXUTO.usuarios)
+      rec.set('max_lojas', LIMITE_ENXUTO.lojas)
+      rec.set('max_modulos', LIMITE_ENXUTO.modulos)
+      rec.set('max_registros', LIMITE_ENXUTO.registros)
+      rec.set('max_fotos', LIMITE_ENXUTO.fotos)
       rec.set('modulos_ativos', 'validades')
       app.save(rec)
     }

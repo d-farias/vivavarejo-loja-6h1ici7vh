@@ -3,9 +3,66 @@ export type Locale = 'pt' | 'en'
 export type TranslationSchema = (typeof translations)['pt']
 
 export const translations = {
+  // ------------------------------------------------------------
+  // Monetização "Espaço + Créditos" (Fase 1 — Pix manual, Opção B)
+  // ------------------------------------------------------------
   pt: {
     common: {
       appName: 'VivaVarejo',
+      fechar: 'Fechar',
+      copiar: 'Copiar',
+      copiado: 'Chave copiada!',
+      enviando: 'Enviando...',
+      erroOcorreu: 'Ocorreu um erro',
+      erroTenteNovamente: 'Tente novamente em alguns instantes.',
+      lang: 'pt-BR',
+      // Monetização — tela Meu Plano
+      meuPlanoTitulo: 'Meu Plano',
+      meuPlanoSubtitulo:
+        'Acompanhe o uso da sua conta e amplie quando precisar. Sem assinatura — você paga pelo que usar.',
+      meuPlanoNoLimite: 'No limite',
+      meuPlanoPorMes: '/mês',
+      meuPlanoAmpliar: 'Ampliar',
+      meuPlanoPixTitulo: 'Pagamento via Pix',
+      meuPlanoPixDesc:
+        'Pague o valor com a chave Pix abaixo e clique em "Já paguei". A liberação é feita manualmente em até algumas horas.',
+      meuPlanoVoltar: 'Voltar',
+      // Monetização — modal Ampliar plano
+      ampliarTitulo: 'Ampliar plano',
+      ampliarSubtitulo: 'Aumente o limite deste item na sua conta.',
+      ampliarUsoAtual: 'Uso atual da sua conta neste item.',
+      ampliarValorMensal: 'Valor mensal',
+      ampliarChavePix: 'Chave Pix (e-mail)',
+      ampliarJaPaguei: 'Já paguei',
+      ampliarConfirmado: 'Recebemos seu aviso!',
+      ampliarConfirmadoDesc:
+        'Sua solicitação está pendente. A liberação é manual e leva em até algumas horas.',
+      planoPixEnviado: 'Aviso enviado!',
+      planoPixAviso: 'Recebemos seu aviso de pagamento. Liberação manual em até algumas horas.',
+      // Monetização — nota de valores
+      valoresNotaPix: 'Pagamento via Pix. Sem assinatura.',
+      valoresNotaEn: 'Charged in BRL via Pix. USD values are for reference only.',
+      // Monetização — painel admin (liberações Pix)
+      adminPixTitulo: 'Liberações Pix pendentes',
+      adminPixVazio: 'Nenhuma liberação pendente no momento.',
+      adminPixHistorico: 'Histórico',
+      adminPixLiberar: 'Liberar',
+      adminPixRecusar: 'Recusar',
+      adminPixColQuem: 'Quem pediu',
+      adminPixColItem: 'Item',
+      adminPixColValor: 'Valor',
+      adminPixColData: 'Data',
+      adminPixLiberado: 'Limite ampliado com sucesso.',
+      adminPixRecusado: 'Solicitação recusada.',
+      adminPixErro: 'Não foi possível resolver a solicitação.',
+      adminPixHistoricoTitulo: 'Histórico de liberações',
+      adminPixStatusLiberada: 'Liberada',
+      adminPixStatusRecusada: 'Recusada',
+      adminPixStatusPendente: 'Pendente',
+      adminPixAgora: 'agora',
+      // Gates de limite (bloqueio de criação)
+      limiteAtingidoTitulo: 'Limite do plano atingido',
+      limiteAtingidoDesc: 'Você atingiu o limite atual deste item na sua conta.',
       login: 'Entrar',
       signup: 'Criar conta',
       register: 'Cadastrar',
@@ -511,6 +568,60 @@ export const translations = {
   en: {
     common: {
       appName: 'VivaVarejo',
+      fechar: 'Close',
+      copiar: 'Copy',
+      copiado: 'Key copied!',
+      enviando: 'Sending...',
+      erroOcorreu: 'Something went wrong',
+      erroTenteNovamente: 'Please try again in a few moments.',
+      lang: 'en-US',
+      // Monetization — My Plan screen
+      meuPlanoTitulo: 'My Plan',
+      meuPlanoSubtitulo:
+        'Track your account usage and expand when you need to. No subscription — you pay for what you use.',
+      meuPlanoNoLimite: 'At limit',
+      meuPlanoPorMes: '/month',
+      meuPlanoAmpliar: 'Expand',
+      meuPlanoPixTitulo: 'Payment via Pix',
+      meuPlanoPixDesc:
+        'Pay the amount with the Pix key below and click "Already paid". Release is done manually within a few hours.',
+      meuPlanoVoltar: 'Back',
+      // Monetization — Expand plan modal
+      ampliarTitulo: 'Expand plan',
+      ampliarSubtitulo: 'Increase this item limit on your account.',
+      ampliarUsoAtual: 'Current usage of this item on your account.',
+      ampliarValorMensal: 'Monthly amount',
+      ampliarChavePix: 'Pix key (email)',
+      ampliarJaPaguei: 'Already paid',
+      ampliarConfirmado: 'We received your notice!',
+      ampliarConfirmadoDesc:
+        'Your request is pending. Release is manual and takes up to a few hours.',
+      planoPixEnviado: 'Notice sent!',
+      planoPixAviso: 'We received your payment notice. Manual release within a few hours.',
+      // Pricing notes
+      valoresNotaPix: 'Payment via Pix. No subscription.',
+      valoresNotaEn: 'Charged in BRL via Pix. USD values are for reference only.',
+      // Monetization — admin panel (Pix releases)
+      adminPixTitulo: 'Pending Pix releases',
+      adminPixVazio: 'No pending releases at the moment.',
+      adminPixHistorico: 'History',
+      adminPixLiberar: 'Approve',
+      adminPixRecusar: 'Reject',
+      adminPixColQuem: 'Requested by',
+      adminPixColItem: 'Item',
+      adminPixColValor: 'Amount',
+      adminPixColData: 'Date',
+      adminPixLiberado: 'Limit expanded successfully.',
+      adminPixRecusado: 'Request rejected.',
+      adminPixErro: 'Could not resolve the request.',
+      adminPixHistoricoTitulo: 'Release history',
+      adminPixStatusLiberada: 'Approved',
+      adminPixStatusRecusada: 'Rejected',
+      adminPixStatusPendente: 'Pending',
+      adminPixAgora: 'now',
+      // Usage limit gates (creation blocks)
+      limiteAtingidoTitulo: 'Plan limit reached',
+      limiteAtingidoDesc: 'You reached the current limit for this item on your account.',
       login: 'Sign In',
       signup: 'Create Account',
       register: 'Sign Up',

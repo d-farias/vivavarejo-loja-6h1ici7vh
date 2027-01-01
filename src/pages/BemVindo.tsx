@@ -43,6 +43,7 @@ import {
 import { ProtecaoDadosSecao } from '@/components/ProtecaoDadosSecao'
 import { LanguageSelector } from '@/components/LanguageSelector'
 import { useI18n } from '@/lib/i18n/context'
+import { BRL_PRICES, convertBrlToUsd, formatUsd } from '@/lib/monetizacao'
 
 interface SegmentOption {
   id: string
@@ -213,7 +214,7 @@ const SEGMENT_OPTIONS: SegmentOption[] = [
 export default function BemVindo() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { contatos } = useContatosAtendimento()
 
   // Detecta se o visitante é o Gestor Geral (Dfarias — perfil 'admin' ou email dfarias53@gmail.com)
@@ -264,6 +265,29 @@ export default function BemVindo() {
       el.scrollIntoView({ behavior: 'smooth' })
     }
   }
+
+  // Versão EN: preços em dólar arredondados p/ cima (convertBrlToUsd); PT mantém R$
+  const emIngles = locale === 'en'
+  const usd = (brl: number) => formatUsd(convertBrlToUsd(brl))
+  const valorExpUsuarios = emIngles
+    ? `+${usd(BRL_PRICES.usuario)}/month per user`
+    : '+R$ 9/mês por usuário'
+  const valorExpLojas = emIngles
+    ? `+${usd(BRL_PRICES.loja)}/month per store`
+    : '+R$ 19/mês por loja'
+  const valorExpModulos = emIngles
+    ? `from ${usd(BRL_PRICES.modulo)}/month per module`
+    : 'a partir de R$ 29/mês por módulo'
+  const valorExpRegistros = emIngles
+    ? `+${usd(BRL_PRICES.registros500)}/month per 500`
+    : '+R$ 15/mês por 500'
+  const valorExpFotos = emIngles
+    ? `+${usd(BRL_PRICES.fotos2gb)}/month per 2 GB`
+    : '+R$ 9/mês por 2 GB'
+  const valorPrecoValidade = emIngles ? usd(0.25) : 'R$ 0,25'
+  const valorPrecoResumo = emIngles ? usd(1.5) : 'R$ 1,50'
+  const valorPrecoAgente = emIngles ? usd(0.5) : 'R$ 0,50'
+  const valorPrecoPerdas = emIngles ? usd(2) : 'R$ 2,00'
 
   return (
     <div className="min-h-dvh bg-[#F7F7F5] text-[#1F2937] flex flex-col font-sans">
@@ -575,15 +599,15 @@ export default function BemVindo() {
                   <tbody className="text-[#1F2937]">
                     {(
                       [
-                        [t.landing.valoresItemUsuarios, '2', t.landing.valoresExpUsuarios],
-                        [t.landing.valoresItemLojas, '1', t.landing.valoresExpLojas],
+                        [t.landing.valoresItemUsuarios, '2', valorExpUsuarios],
+                        [t.landing.valoresItemLojas, '1', valorExpLojas],
                         [
                           t.landing.valoresItemModulos,
                           t.landing.valoresFreeModulos,
-                          t.landing.valoresExpModulos,
+                          valorExpModulos,
                         ],
-                        [t.landing.valoresItemRegistros, '50', t.landing.valoresExpRegistros],
-                        [t.landing.valoresItemFotos, '200', t.landing.valoresExpFotos],
+                        [t.landing.valoresItemRegistros, '50', valorExpRegistros],
+                        [t.landing.valoresItemFotos, '200', valorExpFotos],
                       ] as const
                     ).map(([item, gratis, expansao]) => (
                       <tr key={item} className="border-b border-[#E5E7EB] last:border-0">

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { useToast } from '@/hooks/use-toast'
-import { useI18n } from '@/lib/i18n/context'
+import { useI18n, AppTranslations } from '@/lib/i18n/context'
 import { useAuth } from '@/context/AuthContext'
 import { usePlano } from '@/context/PlanoContext'
 import AmpliarPlanoModal from '@/components/AmpliarPlanoModal'
@@ -25,13 +25,13 @@ const ITENS: { id: ItemAmpliavel; pt: string; en: string }[] = [
 ]
 
 export default function MeuPlano() {
-  const { t } = useI18n()
+  const { t } = useI18n() as unknown as { t: AppTranslations }
   const { user } = useAuth()
   const { limites, uso } = usePlano()
   const { toast } = useToast()
   const [itemModal, setItemModal] = useState<ItemAmpliavel | null>(null)
 
-  const emEn = t('lang') === 'en-US' || t('lang') === 'en'
+  const emEn = t.lang === 'en-US' || t.lang === 'en'
 
   useEffect(() => {
     document.title = 'VivaVarejo'
@@ -56,7 +56,7 @@ export default function MeuPlano() {
   const copiarChave = async () => {
     try {
       await navigator.clipboard.writeText('dfarias53@gmail.com')
-      toast({ title: t('copiado') })
+      toast({ title: t.copiado })
     } catch {
       /* ignora */
     }
@@ -66,8 +66,8 @@ export default function MeuPlano() {
     <div className="min-h-dvh bg-background p-4 md:p-8">
       <div className="max-w-3xl mx-auto space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold">{t('meuPlanoTitulo')}</h1>
-          <p className="text-sm text-muted-foreground mt-1">{t('meuPlanoSubtitulo')}</p>
+          <h1 className="text-2xl font-semibold">{t.meuPlanoTitulo}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t.meuPlanoSubtitulo}</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -84,7 +84,7 @@ export default function MeuPlano() {
                     <span>{emEn ? it.en : it.pt}</span>
                     {cheio && (
                       <span className="text-xs font-medium text-[#0F766E]">
-                        {t('meuPlanoNoLimite')}
+                        {t.meuPlanoNoLimite}
                       </span>
                     )}
                   </CardTitle>
@@ -100,16 +100,16 @@ export default function MeuPlano() {
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-muted-foreground">
                       {emEn ? formatUsd(convertBrlToUsd(brl)) : formatBrl(brl)}
-                      <span className="text-muted-foreground/70"> {t('meuPlanoPorMes')}</span>
+                      <span className="text-muted-foreground/70"> {t.meuPlanoPorMes}</span>
                     </span>
                     <Button
                       size="sm"
                       variant="outline"
                       className="text-[#0F766E] border-[#0F766E]/40 hover:bg-[#0F766E]/5"
                       onClick={() => setItemModal(it.id)}
-                      aria-label={`${t('meuPlanoAmpliar')} ${it.pt}`}
+                      aria-label={`${t.meuPlanoAmpliar} ${it.pt}`}
                     >
-                      {t('meuPlanoAmpliar')}
+                      {t.meuPlanoAmpliar}
                     </Button>
                   </div>
                 </CardContent>
@@ -120,18 +120,18 @@ export default function MeuPlano() {
 
         <Card>
           <CardContent className="pt-6">
-            <p className="text-sm font-medium">{t('meuPlanoPixTitulo')}</p>
-            <p className="text-sm text-muted-foreground mt-1">{t('meuPlanoPixDesc')}</p>
+            <p className="text-sm font-medium">{t.meuPlanoPixTitulo}</p>
+            <p className="text-sm text-muted-foreground mt-1">{t.meuPlanoPixDesc}</p>
             <div className="flex items-center gap-2 mt-3">
               <code className="text-sm bg-muted rounded px-2 py-1 flex-1 truncate">
                 dfarias53@gmail.com
               </code>
-              <Button variant="outline" size="sm" onClick={copiarChave} aria-label={t('copiar')}>
-                {t('copiar')}
+              <Button variant="outline" size="sm" onClick={copiarChave} aria-label={t.copiar}>
+                {t.copiar}
               </Button>
             </div>
             <p className="text-xs text-muted-foreground mt-2">
-              {emEn ? t('valoresNotaEn') : t('valoresNotaPix')}
+              {emEn ? t.valoresNotaEn : t.valoresNotaPix}
             </p>
           </CardContent>
         </Card>
@@ -139,7 +139,7 @@ export default function MeuPlano() {
         <p className="text-xs text-muted-foreground text-center">
           {user?.email} ·{' '}
           <Link to="/" className="underline hover:text-foreground">
-            {t('meuPlanoVoltar')}
+            {t.meuPlanoVoltar}
           </Link>
         </p>
       </div>
