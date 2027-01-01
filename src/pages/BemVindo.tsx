@@ -633,6 +633,9 @@ export default function BemVindo() {
               <p className="text-sm font-semibold text-[#0F766E] leading-relaxed">
                 {t.landing.valoresFecho}
               </p>
+              <p className="text-sm font-medium text-[#0F766E] leading-relaxed">
+                {t.landing.valoresCrieSolucoes}
+              </p>
 
               {/* Notas finas */}
               <div className="space-y-2 pt-6 border-t border-[#E5E7EB]">
