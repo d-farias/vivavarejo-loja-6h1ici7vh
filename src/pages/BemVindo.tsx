@@ -545,6 +545,9 @@ export default function BemVindo() {
 
               {/* Parte 1 — Tabela de Espaço */}
               <div className="overflow-x-auto">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#4B5563] mb-3">
+                  {t.landing.valoresSpaceTitle}
+                </p>
                 <table className="w-full text-sm min-w-[480px]">
                   <caption className="sr-only">{t.landing.valoresSpaceTitle}</caption>
                   <thead>
@@ -603,8 +606,8 @@ export default function BemVindo() {
               </div>
 
               {/* Parte 2 — IA por uso */}
-              <div className="space-y-4 pt-6 border-t border-[#E5E7EB]">
-                <h3 className="text-lg font-bold text-[#1F2937] tracking-tight">
+              <div className="space-y-4 pt-6 border-t-2 border-[#0F766E]/15">
+                <h3 className="text-base font-bold text-[#1F2937] tracking-tight">
                   {t.landing.valoresAiTitle}
                 </h3>
                 <ul role="list" className="divide-y divide-[#E5E7EB]">
@@ -625,6 +628,11 @@ export default function BemVindo() {
                   ))}
                 </ul>
               </div>
+
+              {/* Linha de fecho */}
+              <p className="text-sm font-semibold text-[#0F766E] leading-relaxed">
+                {t.landing.valoresFecho}
+              </p>
 
               {/* Notas finas */}
               <div className="space-y-2 pt-6 border-t border-[#E5E7EB]">
