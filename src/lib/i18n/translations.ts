@@ -73,8 +73,7 @@ export const translations = {
       heroParagraph:
         'Organize prioridades, transforme demandas em ações, defina responsáveis e acompanhe a execução em uma única plataforma.',
       btnSeePlatform: 'CONHEÇA A PLATAFORMA',
-      btnTestFree: 'TESTAR GRATUITAMENTE',
-      btnRequestDemo: 'SOLICITAR DEMONSTRAÇÃO',
+      btnContinue: 'CONTINUAR',
       heroTargetAudience: 'Para empresas, equipes e operações de diferentes segmentos.',
       previewLiveBadge: 'Visão Real do App',
       previewScreenName: 'Meu Dia',
@@ -549,8 +548,7 @@ export const translations = {
       heroParagraph:
         'Organize priorities, turn demands into actions, define owners, and track execution in a single platform.',
       btnSeePlatform: 'SEE THE PLATFORM',
-      btnTestFree: 'TRY FOR FREE',
-      btnRequestDemo: 'REQUEST A DEMO',
+      btnContinue: 'CONTINUE',
       heroTargetAudience: 'For companies, teams and operations across segments.',
       previewLiveBadge: 'Real App View',
       previewScreenName: 'My Day',

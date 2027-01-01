@@ -41,7 +41,6 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog'
 import { ProtecaoDadosSecao } from '@/components/ProtecaoDadosSecao'
-import { FalarEspecialistaModal } from '@/components/FalarEspecialistaModal'
 import { LanguageSelector } from '@/components/LanguageSelector'
 import { useI18n } from '@/lib/i18n/context'
 
@@ -229,8 +228,6 @@ export default function BemVindo() {
 
   // Modal de Proteção de Dados
   const [modalProtecaoOpen, setModalProtecaoOpen] = useState(false)
-  // Modal de Falar com Especialista
-  const [modalEspecialistaOpen, setModalEspecialistaOpen] = useState(false)
 
   // Funil de interesse em 2 passos
   const [tipoPessoa, setTipoPessoa] = useState<TipoPessoaCliente | null>(null)
@@ -314,10 +311,10 @@ export default function BemVindo() {
                   </p>
                 </div>
 
-                {/* CTAs comerciais (ocultados para o Gestor Geral) */}
+                {/* CTA comercial (ocultado para o Gestor Geral) */}
                 {!isGestorGeral && (
                   <div className="space-y-4 pt-2">
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-wrap">
+                    <div className="flex items-center">
                       <Link
                         to="/previa"
                         className="px-7 py-3 bg-[#1F2937] hover:bg-[#0F766E] text-[#F7F7F5] font-semibold text-sm rounded-full shadow-xs transition-colors inline-flex items-center justify-center gap-2 text-center"
@@ -325,24 +322,9 @@ export default function BemVindo() {
                         <span>{t.landing.btnSeePlatform}</span>
                         <ArrowRight className="w-4 h-4" />
                       </Link>
-
-                      <Link
-                        to="/teste"
-                        className="px-7 py-3 bg-transparent hover:bg-[#1F2937]/5 border border-[#1F2937] text-[#1F2937] font-semibold text-sm rounded-full transition-colors inline-flex items-center justify-center gap-2 text-center"
-                      >
-                        <span>{t.landing.btnTestFree}</span>
-                      </Link>
-
-                      <button
-                        type="button"
-                        onClick={() => setModalEspecialistaOpen(true)}
-                        className="px-6 py-3 bg-transparent hover:bg-[#1F2937]/5 text-[#4B5563] hover:text-[#1F2937] font-semibold text-sm rounded-full transition-colors inline-flex items-center justify-center gap-2 underline underline-offset-8 decoration-[#0F766E]"
-                      >
-                        <span>{t.landing.btnRequestDemo}</span>
-                      </button>
                     </div>
 
-                    {/* Frase de apoio sob os botões */}
+                    {/* Frase de apoio sob o botão */}
                     <p className="text-xs text-[#6B7280]">{t.landing.heroTargetAudience}</p>
                   </div>
                 )}
@@ -777,20 +759,11 @@ export default function BemVindo() {
 
                     <button
                       type="button"
-                      onClick={() => setModalEspecialistaOpen(true)}
-                      className="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-gray-50 border border-[#E5E7EB] hover:border-[#0F766E] text-[#1F2937] text-xs font-semibold rounded-full transition-colors inline-flex items-center justify-center gap-1.5"
-                    >
-                      <MessageSquare className="w-3.5 h-3.5 text-[#0F766E]" />
-                      <span>{t.landing.btnRequestDemo}</span>
-                    </button>
-
-                    <button
-                      type="button"
                       onClick={handleContinue}
                       disabled={!canContinue}
                       className="w-full sm:w-auto px-6 py-2.5 bg-[#1F2937] hover:bg-[#0F766E] text-[#F7F7F5] font-semibold text-xs sm:text-sm rounded-full shadow-xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                     >
-                      <span>{t.landing.btnTestFree}</span>
+                      <span>{t.landing.btnContinue}</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
@@ -817,13 +790,6 @@ export default function BemVindo() {
                 <>
                   <Link to="/login" className="hover:text-[#0F766E] font-medium transition-colors">
                     {t.landing.footerAlreadyHaveAccount}
-                  </Link>
-                  <span className="text-gray-300 leading-none">•</span>
-                  <Link
-                    to="/teste"
-                    className="hover:text-[#0F766E] font-medium transition-colors cursor-pointer"
-                  >
-                    {t.landing.btnTestFree}
                   </Link>
                   <span className="text-gray-300 leading-none">•</span>
                 </>
@@ -877,13 +843,6 @@ export default function BemVindo() {
               </div>
             </DialogContent>
           </Dialog>
-
-          {/* Modal Falar com Especialista */}
-          <FalarEspecialistaModal
-            open={modalEspecialistaOpen}
-            onOpenChange={setModalEspecialistaOpen}
-            assuntoContexto="Demonstração VivaVarejo"
-          />
 
           {/* Linha de contato e redes sociais com alinhamento rigoroso */}
           <div className="pt-4 border-t border-[#E5E7EB] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 text-xs text-[#6B7280]">
