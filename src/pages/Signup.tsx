@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
-import { useAuth } from '@/context/AuthContext'
 import type { ProfileType } from '@/types'
 import {
   AlertCircle,
@@ -9,17 +8,14 @@ import {
   Mail,
   User,
   UserCheck,
-  CheckCircle2,
   ArrowLeft,
-  HelpCircle,
-  Info,
   Phone,
   Briefcase,
   FileText,
-  ChevronRight,
   ChevronLeft,
   LayoutGrid,
   Check,
+  Copy,
 } from 'lucide-react'
 import { VAREJO_SEGMENTOS } from '@/components/EnquadramentoClienteCard'
 import {
@@ -30,6 +26,12 @@ import {
 import { formatPhoneBR } from '@/lib/phone-utils'
 import { useI18n } from '@/lib/i18n/context'
 import { MODULOS_DISPONIVEIS, type ModuloId, type PacoteId } from '@/lib/modulos'
+import { criarSolicitacaoPix } from '@/services/planoService'
+import pb from '@/lib/pocketbase/client'
+import { CHAVE_PIX } from '@/components/AmpliarPlanoModal'
+import { useToast } from '@/hooks/use-toast'
+import { useAuth } from '@/context/AuthContext'
+import { Button } from '@/components/ui/button'
 
 /**
  * Utilitário de máscara de CNPJ brasileira (XX.XXX.XXX/XXXX-XX)
@@ -46,8 +48,9 @@ function formatCNPJ(value: string | undefined | null): string {
 }
 
 export default function Signup() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { signup } = useAuth()
+  const { toast } = useToast()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const location = useLocation()
@@ -63,8 +66,8 @@ export default function Signup() {
   const paramProfileType = (searchParams.get('perfil') as ProfileType) || stateData.profileType
   const paramSegmento = searchParams.get('segmento') || stateData.segmento
 
-  // Fluxo em 3 passos simples: (1) cadastro → (2) perfil de negócio → (3) plano
-  const [step, setStep] = useState<1 | 2 | 3>(1)
+  // Fluxo em 4 passos: (1) cadastro → (2) perfil de negócio → (3) plano → (4) pagamento Pix
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
   const initialPerfil: 'cpf' | 'cnpj' =
     paramTipo === 'PF' || paramProfileType === 'gerente'
       ? 'cpf'
@@ -102,7 +105,17 @@ export default function Signup() {
   const [modulosSelecionados, setModulosSelecionados] = useState<ModuloId[]>(['agenda'])
   const [erroModulos, setErroModulos] = useState('')
 
-  const MAX_MODULOS = { base: 1, gestao: 3, corporativo: 6 } as const
+  const MAX_MODULOS: Record<PacoteId, number> = { base: 1, gestao: 3, corporativo: 6 }
+
+  // Preços dos pacotes (entrada simbólica — mesmos valores da caixa PacotesValores /bem-vindo)
+  const PRECOS_PACOTE: Record<
+    PacoteId,
+    { brl: number; usd: number; nomePt: string; nomeEn: string }
+  > = {
+    base: { brl: 39, usd: 8, nomePt: 'Essencial', nomeEn: 'Essential' },
+    gestao: { brl: 59, usd: 11, nomePt: 'Gestão', nomeEn: 'Management' },
+    corporativo: { brl: 79, usd: 15, nomePt: 'Corporativo', nomeEn: 'Corporate' },
+  }
 
   // Passo 3: alternar um módulo na seleção
   const toggleModulo = (id: ModuloId) => {
@@ -133,6 +146,17 @@ export default function Signup() {
     if (!validatePasso2()) return
     setErroModulos('')
     setStep(3)
+  }
+
+  const irParaPasso4 = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (modulosSelecionados.length === 0) {
+      setErroModulos(t.signup.step3ErroMinimo)
+      return
+    }
+    setErroModulos('')
+    setFieldErrors({})
+    setStep(4)
   }
 
   const validatePasso1 = () => {
@@ -173,10 +197,6 @@ export default function Signup() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (modulosSelecionados.length === 0) {
-      setErroModulos(t.signup.step3ErroMinimo)
-      return
-    }
 
     setLoading(true)
     setFieldErrors({})
@@ -191,7 +211,7 @@ export default function Signup() {
       const nomeEmpresaFinal =
         empresa.trim() || (isCPF ? `Operação ${name.trim()}` : `Rede / Loja de ${name.trim()}`)
 
-      await signup(email, password, name, {
+      const clienteId = await signup(email, password, name, {
         telefone: telefone.trim(),
         cargo: isCPF ? cargo.trim() : undefined,
         cnpj: isCPF ? undefined : cnpj.trim(),
@@ -204,6 +224,28 @@ export default function Signup() {
         profileType,
         pacote,
         modulos: modulosSelecionados,
+      })
+
+      // Registra o 1º pagamento em liberacoes_pix (Opção B — Pix manual) para o
+      // dono liberar na aba Pix do painel admin. O hook de e-mail nativo avisa
+      // dfarias53@gmail.com no create. Falha aqui NÃO bloqueia a conta criada.
+      try {
+        const preco = PRECOS_PACOTE[pacote]
+        const nomePacote = locale === 'en' ? preco.nomeEn : preco.nomePt
+        await criarSolicitacaoPix(
+          clienteId,
+          'primeiro_pagamento',
+          t.signup.step4ItemDesc.replace('{pacote}', nomePacote),
+          preco.brl,
+          { id: pb.authStore.record?.id || '', nome: name.trim(), email: email.trim() },
+        )
+      } catch (pixErr) {
+        console.warn('Erro ao registrar solicitação Pix do cadastro:', pixErr)
+      }
+
+      toast({
+        title: t.signup.step4ToastTitle,
+        description: t.signup.step4ToastDesc,
       })
 
       // Direcionamento pós-cadastro conforme o perfil escolhido:
@@ -280,7 +322,7 @@ export default function Signup() {
           {step !== 1 ? (
             <button
               type="button"
-              onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
+              onClick={() => setStep((s) => (s === 4 ? 3 : s === 3 ? 2 : 1))}
               className="inline-flex items-center gap-1.5 text-xs text-[#4B5563] hover:text-[#0F766E] font-medium transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -303,7 +345,7 @@ export default function Signup() {
 
         {/* Indicador de Passos */}
         <div className="flex items-center justify-center gap-2 mb-4 text-[11px] font-semibold text-[#6B7280]">
-          {([1, 2, 3] as const).map((n, i) => (
+          {([1, 2, 3, 4] as const).map((n, i) => (
             <React.Fragment key={n}>
               {i > 0 && <span className="text-[#D1D5DB]">→</span>}
               <span
@@ -316,7 +358,9 @@ export default function Signup() {
                   ? t.signup.step1Badge
                   : n === 2
                     ? t.signup.step2Badge
-                    : t.signup.step3Badge}
+                    : n === 3
+                      ? t.signup.step3Badge
+                      : t.signup.step4Badge}
               </span>
             </React.Fragment>
           ))}
@@ -334,7 +378,9 @@ export default function Signup() {
                 ? selectedPerfil === 'cpf'
                   ? t.signup.step2CpfTitle
                   : t.signup.step2CnpjTitle
-                : t.signup.step3Title}
+                : step === 3
+                  ? t.signup.step3Title
+                  : t.signup.step4Title}
           </h1>
           <p className="text-xs sm:text-sm text-[#4B5563] mt-1 max-w-sm">
             {step === 1
@@ -343,19 +389,11 @@ export default function Signup() {
                 ? selectedPerfil === 'cpf'
                   ? t.signup.step2CpfDesc
                   : t.signup.step2CnpjDesc
-                : t.signup.step3Desc}
+                : step === 3
+                  ? t.signup.step3Desc
+                  : t.signup.step4Desc}
           </p>
         </div>
-
-        {/* Aviso de modelo demonstrativo configurável (apenas no 1º passo) */}
-        {step === 1 && (
-          <div className="mb-5 p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-950 flex items-start gap-2">
-            <Info className="w-4 h-4 shrink-0 text-amber-700 mt-0.5" />
-            <p className="leading-relaxed text-[11px]">
-              <strong>{t.signup.demoAlertTitle}</strong> {t.signup.demoAlertDesc}
-            </p>
-          </div>
-        )}
 
         {/* General Error Banner */}
         {fieldErrors.general && (
@@ -713,7 +751,7 @@ export default function Signup() {
         {/* PASSO 3: PLANO E MÓDULOS                                   */}
         {/* ========================================================= */}
         {step === 3 && (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={irParaPasso4} className="space-y-4">
             {/* Seletor de pacote (define quantos módulos são inclusos) */}
             <fieldset className="p-3 bg-[#F7F7F5] rounded-xl border border-[#E5E7EB]">
               <legend className="text-[11px] font-semibold uppercase tracking-wider text-[#374151] px-1">
@@ -826,14 +864,93 @@ export default function Signup() {
                 disabled={loading}
                 className="w-full sm:w-2/3 py-2.5 px-4 bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold text-sm rounded-xl shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
               >
-                {loading
-                  ? t.common.registering
-                  : selectedPerfil === 'cpf'
-                    ? t.signup.btnSubmitCpf
-                    : t.signup.btnSubmitCnpj}
+                {t.common.continue}
               </button>
             </div>
           </form>
+        )}
+
+        {/* ========================================================= */}
+        {/* PASSO 4: PAGAMENTO PIX                                     */}
+        {/* ========================================================= */}
+        {step === 4 && (
+          <div className="space-y-4">
+            {/* Erros do signup (ex.: e-mail já usado) — mostrados neste passo */}
+            {fieldErrors.email && (
+              <p className="text-[11px] text-rose-600 font-medium">{fieldErrors.email}</p>
+            )}
+            {fieldErrors.password && (
+              <p className="text-[11px] text-rose-600 font-medium">{fieldErrors.password}</p>
+            )}
+
+            {/* Resumo do pacote escolhido */}
+            <div className="p-3 rounded-xl border border-[#E5E7EB] bg-[#F7F7F5] space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#374151]">
+                {t.common.meuPlanoTitulo}
+              </p>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-sm font-bold text-[#1F2937]">
+                  {locale === 'en' ? PRECOS_PACOTE[pacote].nomeEn : PRECOS_PACOTE[pacote].nomePt}
+                </span>
+                <span className="text-lg font-bold text-[#0F766E]">
+                  {locale === 'en'
+                    ? `US$${PRECOS_PACOTE[pacote].usd}`
+                    : `R$ ${PRECOS_PACOTE[pacote].brl}`}
+                  <span className="text-[11px] font-medium text-[#6B7280]">
+                    {locale === 'en' ? '/month' : '/mês'}
+                  </span>
+                </span>
+              </div>
+            </div>
+
+            {/* Chave Pix copiável (mesma do fluxo de ampliação) */}
+            <div className="flex items-center gap-2 rounded-xl border border-[#E5E7EB] p-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] text-[#6B7280]">{t.common.ampliarChavePix}</p>
+                <p className="text-sm font-medium text-[#1F2937] truncate">{CHAVE_PIX}</p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={copiarChave}
+                aria-label={t.common.copiar}
+                className="shrink-0"
+              >
+                <Copy className="w-3.5 h-3.5 mr-1" />
+                {t.common.copiar}
+              </Button>
+            </div>
+
+            {/* Erros do signup (ex.: e-mail já usado) — mostrados neste passo */}
+            {fieldErrors.general && (
+              <div className="p-3 rounded bg-red-50 border border-red-200 text-[#B91C1C] text-xs flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{fieldErrors.general}</span>
+              </div>
+            )}
+
+            {/* Ações */}
+            <div className="pt-2 flex flex-col sm:flex-row gap-2">
+              <button
+                type="button"
+                onClick={() => setStep(3)}
+                disabled={loading}
+                className="w-full sm:w-1/3 py-2.5 px-4 bg-white hover:bg-gray-50 border border-[#E5E7EB] text-[#374151] font-semibold text-sm rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                {t.common.back}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={loading}
+                className="w-full sm:w-2/3 py-2.5 px-4 bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold text-sm rounded-xl shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
+              >
+                {loading ? t.common.registering : t.signup.step4BtnJaPaguei}
+              </button>
+            </div>
+          </div>
         )}
 
         {/* Login Link */}

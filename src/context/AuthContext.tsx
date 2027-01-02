@@ -27,12 +27,13 @@ export interface AuthContextType {
   loading: boolean
   refreshUser: () => Promise<User | null>
   login: (email: string, pass: string) => Promise<void>
+  /** Cria a conta (e a entidade cliente) e retorna o id do cliente criado. */
   signup: (
     email: string,
     pass: string,
     name: string,
     extraOptions?: SignupExtraOptions,
-  ) => Promise<void>
+  ) => Promise<string>
   logout: () => void
 }
 
@@ -224,6 +225,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // Auto login right after registration
     await login(email, pass)
+
+    return createdClienteId || ''
   }
 
   const refreshUser = async (): Promise<User | null> => {
