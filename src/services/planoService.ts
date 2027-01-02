@@ -130,6 +130,7 @@ export async function criarSolicitacaoPix(
 export async function listarSolicitacoesPix(): Promise<SolicitacaoPix[]> {
   const lista = await pb.collection('liberacoes_pix').getList<SolicitacaoPix>(1, 50, {
     sort: '-created',
+    expand: 'usuario,cliente',
   })
   return lista.items
 }

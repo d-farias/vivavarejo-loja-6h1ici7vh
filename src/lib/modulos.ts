@@ -4,6 +4,9 @@
 
 export type ModuloId = 'agenda' | 'execucao' | 'validades' | 'perdas' | 'promotores' | 'planos_acao'
 
+/** Pacotes comerciais do VivaVarejo (Base / Gestão / Corporativo). */
+export type PacoteId = 'base' | 'gestao' | 'corporativo'
+
 export interface ModuloInfo {
   id: ModuloId
   /** Chave de tradução (t.modulos.*) */

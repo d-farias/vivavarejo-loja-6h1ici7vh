@@ -31,18 +31,7 @@ export interface AuthContextType {
     email: string,
     pass: string,
     name: string,
-    empresa?: string,
-    tipoPessoa?: 'PF' | 'PJ',
-    segmento?: string,
-    infoNegocio?: string,
-    gargalos?: string,
-    inventarioSituacao?: string,
-    profileType?: ProfileType,
-    extraOptions?: {
-      telefone?: string
-      cargo?: string
-      cnpj?: string
-    },
+    extraOptions?: SignupExtraOptions,
   ) => Promise<void>
   logout: () => void
 }
@@ -147,21 +136,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     email: string,
     pass: string,
     name: string,
-    empresa?: string,
-    tipoPessoa?: 'PF' | 'PJ',
-    segmento?: string,
-    infoNegocio?: string,
-    gargalos?: string,
-    inventarioSituacao?: string,
-    profileType?: ProfileType,
-    extraOptions?: {
-      telefone?: string
-      cargo?: string
-      cnpj?: string
-      pacote?: PacoteId
-      modulos?: ModuloId[]
-    },
+    extraOptions?: SignupExtraOptions,
   ) => {
+    const {
+      empresa,
+      tipoPessoa,
+      segmento,
+      infoNegocio,
+      gargalos,
+      inventarioSituacao,
+      profileType,
+    } = extraOptions || {}
     // Determina profile_type: explícito ou derivado da escolha leiga (PJ = 'rede', PF = 'gerente')
     const finalProfileType: ProfileType = profileType || (tipoPessoa === 'PF' ? 'gerente' : 'rede')
 

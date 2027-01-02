@@ -11,9 +11,7 @@ import {
   UserCheck,
   CheckCircle2,
   ArrowLeft,
-  Boxes,
   HelpCircle,
-  AlertTriangle,
   Info,
   Phone,
   Briefcase,
@@ -31,7 +29,7 @@ import {
 } from '@/components/PasswordStrengthMeter'
 import { formatPhoneBR } from '@/lib/phone-utils'
 import { useI18n } from '@/lib/i18n/context'
-import { MODULOS_DISPONIVEIS, type ModuloId } from '@/lib/modulos'
+import { MODULOS_DISPONIVEIS, type ModuloId, type PacoteId } from '@/lib/modulos'
 
 /**
  * Utilitário de máscara de CNPJ brasileira (XX.XXX.XXX/XXXX-XX)
@@ -65,31 +63,29 @@ export default function Signup() {
   const paramProfileType = (searchParams.get('perfil') as ProfileType) || stateData.profileType
   const paramSegmento = searchParams.get('segmento') || stateData.segmento
 
-  // Se o usuário veio com perfil pré-selecionado (ex: pelo funil do /bem-vindo),
-  // iniciamos no passo 2; caso contrário, iniciamos no passo 1 (apenas escolha de perfil).
-  const initialSelectedPerfil: 'cpf' | 'cnpj' | null =
+  // Fluxo em 3 passos simples: (1) cadastro → (2) perfil de negócio → (3) plano
+  const [step, setStep] = useState<1 | 2 | 3>(1)
+  const initialPerfil: 'cpf' | 'cnpj' =
     paramTipo === 'PF' || paramProfileType === 'gerente'
       ? 'cpf'
       : paramTipo === 'PJ' || paramProfileType === 'rede'
         ? 'cnpj'
-        : null
+        : 'cnpj'
+  const [selectedPerfil, setSelectedPerfil] = useState<'cpf' | 'cnpj'>(initialPerfil)
 
-  const [step, setStep] = useState<1 | 2 | 3>(initialSelectedPerfil ? 2 : 1)
-  const [selectedPerfil, setSelectedPerfil] = useState<'cpf' | 'cnpj' | null>(initialSelectedPerfil)
+  const [loading, setLoading] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
-  // ==================== CAMPOS COMUNS E PF ====================
-  // PF: Nome, Telefone, Cargo, Empresa (opcional), Email, Senha, Confirmar Senha
+  // ==================== PASSO 1: DADOS DA CONTA ====================
   const [name, setName] = useState('')
   const [telefone, setTelefone] = useState('')
-  const [cargo, setCargo] = useState('')
-  const [empresa, setEmpresa] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
 
-  // ==================== CAMPOS CNPJ (AMPLIADO) ====================
-  // CNPJ: Nome do responsável, CNPJ, Razão / Nome da empresa, Telefone da empresa,
-  // Segmento, Maiores problemas / gargalos, Informações do negócio, Controle de inventário, Email, Senha
+  // ==================== PASSO 2: PERFIL DE NEGÓCIO ====================
+  const [cargo, setCargo] = useState('')
+  const [empresa, setEmpresa] = useState('')
   const [cnpj, setCnpj] = useState('')
   const [segmento, setSegmento] = useState<string>(paramSegmento || 'Moda e Vestuário')
   const [outroSegmento, setOutroSegmento] = useState<string>(
@@ -98,32 +94,15 @@ export default function Signup() {
       : '',
   )
   const [infoNegocio, setInfoNegocio] = useState('')
-  const [gargalos, setGargalos] = useState('')
-  const [inventarioSituacao, setInventarioSituacao] = useState<
-    'rotativo' | 'anual' | 'sem_controle' | ''
-  >('')
 
-  // ==================== MÓDULOS (PASSO 3) ====================
+  // ==================== PASSO 3: PLANO E MÓDULOS ====================
   // Pacote padrão: Base (R$197) — 1 módulo incluso. Clientes que escolhem
   // Gestão / Corporativo direto no cadastro podem marcar mais.
-  const [pacote, setPacote] = useState<'base' | 'gestao' | 'corporativo'>('base')
+  const [pacote, setPacote] = useState<PacoteId>('base')
   const [modulosSelecionados, setModulosSelecionados] = useState<ModuloId[]>(['agenda'])
   const [erroModulos, setErroModulos] = useState('')
 
   const MAX_MODULOS = { base: 1, gestao: 3, corporativo: 6 } as const
-
-  // Manipulador para escolher perfil no Passo 1 e avançar para o Passo 2
-  const handleSelectPerfil = (perfil: 'cpf' | 'cnpj') => {
-    setSelectedPerfil(perfil)
-    setFieldErrors({})
-    setStep(2)
-  }
-
-  // Voltar ao Passo 1 (escolha de perfil)
-  const handleBackToStep1 = () => {
-    setFieldErrors({})
-    setStep(1)
-  }
 
   // Passo 3: alternar um módulo na seleção
   const toggleModulo = (id: ModuloId) => {
@@ -136,18 +115,60 @@ export default function Signup() {
       }
       const max = MAX_MODULOS[pacote]
       if (prev.length >= max) {
-        // Já está no limite do pacote: substitui nada, apenas mantém
+        // Já está no limite do pacote: mantém (sugere ampliar no Meu Plano)
         return prev
       }
       return [...prev, id]
     })
   }
 
+  const irParaPasso2 = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!validatePasso1()) return
+    setStep(2)
+  }
+
   const irParaPasso3 = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!validate()) return
+    if (!validatePasso2()) return
     setErroModulos('')
     setStep(3)
+  }
+
+  const validatePasso1 = () => {
+    const errors: Record<string, string> = {}
+    if (!name.trim()) errors.name = 'O nome completo é obrigatório'
+    if (!telefone.trim()) {
+      errors.telefone = 'O telefone / WhatsApp é obrigatório'
+    } else if (telefone.replace(/\D/g, '').length < 10) {
+      errors.telefone = 'Informe um telefone com DDD válido'
+    }
+    if (!email.trim()) {
+      errors.email = 'O e-mail é obrigatório'
+    } else if (!/\S+@\S+.\S+/.test(email)) {
+      errors.email = 'Informe um e-mail válido'
+    }
+    if (!password) {
+      errors.password = 'A senha é obrigatória'
+    } else {
+      const strength = evaluatePasswordStrength(password)
+      if (!strength.isValid) errors.password = MSG_SENHA_REQUISITOS
+    }
+    if (password !== confirmPassword) errors.confirmPassword = 'As senhas não coincidem'
+    setFieldErrors(errors)
+    return Object.keys(errors).length === 0
+  }
+
+  const validatePasso2 = () => {
+    const errors: Record<string, string> = {}
+    if (selectedPerfil === 'cnpj' && !empresa.trim()) {
+      errors.empresa = 'O nome da empresa / rede é obrigatório'
+    }
+    if (selectedPerfil === 'cpf' && !cargo.trim()) {
+      errors.cargo = 'O cargo é obrigatório'
+    }
+    setFieldErrors(errors)
+    return Object.keys(errors).length === 0
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -164,35 +185,26 @@ export default function Signup() {
     const profileType: ProfileType = isCPF ? 'gerente' : 'rede'
     const tipoPessoa: 'PF' | 'PJ' = isCPF ? 'PF' : 'PJ'
 
-    const finalSegmento = isCPF
-      ? 'Geral'
-      : segmento === 'Outro'
-        ? outroSegmento.trim() || 'Outro'
-        : segmento
+    const finalSegmento = segmento === 'Outro' ? outroSegmento.trim() || 'Outro' : segmento
 
     try {
       const nomeEmpresaFinal =
         empresa.trim() || (isCPF ? `Operação ${name.trim()}` : `Rede / Loja de ${name.trim()}`)
 
-      await signup(
-        email,
-        password,
-        name,
-        nomeEmpresaFinal,
+      await signup(email, password, name, {
+        telefone: telefone.trim(),
+        cargo: isCPF ? cargo.trim() : undefined,
+        cnpj: isCPF ? undefined : cnpj.trim(),
+        empresa: nomeEmpresaFinal,
         tipoPessoa,
-        finalSegmento,
-        isCPF ? '' : infoNegocio,
-        isCPF ? '' : gargalos,
-        isCPF ? '' : inventarioSituacao,
+        segmento: finalSegmento,
+        infoNegocio: infoNegocio.trim(),
+        gargalos: '',
+        inventarioSituacao: '',
         profileType,
-        {
-          telefone: telefone.trim(),
-          cargo: isCPF ? cargo.trim() : undefined,
-          cnpj: isCPF ? undefined : cnpj.trim(),
-          pacote,
-          modulos: modulosSelecionados,
-        },
-      )
+        pacote,
+        modulos: modulosSelecionados,
+      })
 
       // Direcionamento pós-cadastro conforme o perfil escolhido:
       // CPF (gerente) -> /meu-dia (enxuto, chão de loja)
@@ -204,7 +216,7 @@ export default function Signup() {
         response?: { data?: Record<string, { message: string }> }
         message?: string
       }
-      const errors: typeof fieldErrors = {}
+      const errors: Record<string, string> = {}
 
       const fieldData = errorObj?.data?.data || errorObj?.response?.data
       if (fieldData) {
@@ -251,58 +263,15 @@ export default function Signup() {
     }
   }
 
-  const validate = () => {
-    const errors: typeof fieldErrors = {}
+  const inputCls = (field?: string) =>
+    `w-full pl-9 pr-3 py-2 text-sm bg-white border ${
+      field && fieldErrors[field]
+        ? 'border-rose-500 focus:ring-rose-500/30'
+        : 'border-[#E5E7EB] focus:border-[#0F766E]'
+    } rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF]`
 
-    if (!name.trim()) {
-      errors.name = 'O nome completo é obrigatório'
-    }
-
-    if (!telefone.trim()) {
-      errors.telefone = 'O telefone / WhatsApp é obrigatório'
-    } else {
-      const digits = telefone.replace(/\D/g, '')
-      if (digits.length < 10) {
-        errors.telefone = 'Informe um telefone com DDD válido'
-      }
-    }
-
-    if (selectedPerfil === 'cpf') {
-      if (!cargo.trim()) {
-        errors.cargo = 'O cargo é obrigatório'
-      }
-    }
-
-    if (selectedPerfil === 'cnpj') {
-      if (!empresa.trim()) {
-        errors.empresa = 'O nome da empresa / rede é obrigatório'
-      }
-    }
-
-    if (!email.trim()) {
-      errors.email = 'O e-mail é obrigatório'
-    } else if (!/\S+@\S+.\S+/.test(email)) {
-      errors.email = 'Informe um e-mail válido'
-    }
-
-    if (!password) {
-      errors.password = 'A senha é obrigatória'
-    } else {
-      const strength = evaluatePasswordStrength(password)
-      if (!strength.isValid) {
-        errors.password = MSG_SENHA_REQUISITOS
-      }
-    }
-
-    if (password !== confirmPassword) {
-      errors.confirmPassword = 'As senhas não coincidem'
-    }
-
-    setFieldErrors(errors)
-    return Object.keys(errors).length === 0
-  }
-
-  const fieldErrorsLocal = fieldErrors
+  const labelCls = 'block text-xs font-semibold uppercase tracking-wider text-[#374151] mb-1.5'
+  const erroCls = 'text-[11px] text-rose-600 mt-1 font-medium'
 
   return (
     <div className="min-h-[calc(100dvh-140px)] flex items-center justify-center py-10 px-4 bg-[#F7F7F5]">
@@ -312,11 +281,11 @@ export default function Signup() {
           {step !== 1 ? (
             <button
               type="button"
-              onClick={step === 3 ? () => setStep(2) : handleBackToStep1}
+              onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
               className="inline-flex items-center gap-1.5 text-xs text-[#4B5563] hover:text-[#0F766E] font-medium transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{step === 3 ? t.signup.step3BtnVoltar : t.signup.backToStep1}</span>
+              <span>{t.common.back}</span>
             </button>
           ) : (
             <Link
@@ -335,31 +304,23 @@ export default function Signup() {
 
         {/* Indicador de Passos */}
         <div className="flex items-center justify-center gap-2 mb-4 text-[11px] font-semibold text-[#6B7280]">
-          <span
-            className={`px-2.5 py-0.5 rounded-full ${
-              step === 1
-                ? 'bg-[#0F766E] text-white'
-                : 'bg-teal-50 text-[#0F766E] border border-teal-200'
-            }`}
-          >
-            {t.signup.step1Badge}
-          </span>
-          <span className="text-[#D1D5DB]">→</span>
-          <span
-            className={`px-2.5 py-0.5 rounded-full ${
-              step === 2 ? 'bg-[#0F766E] text-white' : 'bg-gray-100 text-[#9CA3AF]'
-            }`}
-          >
-            {t.signup.step2Badge}
-          </span>
-          <span className="text-[#D1D5DB]">→</span>
-          <span
-            className={`px-2.5 py-0.5 rounded-full ${
-              step === 3 ? 'bg-[#0F766E] text-white' : 'bg-gray-100 text-[#9CA3AF]'
-            }`}
-          >
-            {t.signup.step3Badge}
-          </span>
+          {([1, 2, 3] as const).map((n, i) => (
+            <React.Fragment key={n}>
+              {i > 0 && <span className="text-[#D1D5DB]">→</span>}
+              <span
+                aria-current={step === n ? 'step' : undefined}
+                className={`px-2.5 py-0.5 rounded-full ${
+                  step === n ? 'bg-[#0F766E] text-white' : 'bg-gray-100 text-[#9CA3AF]'
+                }`}
+              >
+                {n === 1
+                  ? t.signup.step1Badge
+                  : n === 2
+                    ? t.signup.step2Badge
+                    : t.signup.step3Badge}
+              </span>
+            </React.Fragment>
+          ))}
         </div>
 
         {/* Cabeçalho do Card */}
@@ -387,8 +348,8 @@ export default function Signup() {
           </p>
         </div>
 
-        {/* Aviso de modelo demonstrativo configurável (exigido para ambos os perfis) */}
-        {step !== 3 && (
+        {/* Aviso de modelo demonstrativo configurável (apenas no 1º passo) */}
+        {step === 1 && (
           <div className="mb-5 p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-950 flex items-start gap-2">
             <Info className="w-4 h-4 shrink-0 text-amber-700 mt-0.5" />
             <p className="leading-relaxed text-[11px]">
@@ -398,535 +359,343 @@ export default function Signup() {
         )}
 
         {/* General Error Banner */}
-        {fieldErrorsLocal.general && (
+        {fieldErrors.general && (
           <div className="mb-5 p-3 rounded bg-red-50 border border-red-200 text-[#B91C1C] text-xs flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{fieldErrorsLocal.general}</span>
+            <span>{fieldErrors.general}</span>
           </div>
         )}
 
         {/* ========================================================= */}
-        {/* PASSO 1: APENAS OS 2 CARDS DE ESCOLHA (CNPJ OU CPF)       */}
+        {/* PASSO 1: DADOS DA CONTA                                    */}
         {/* ========================================================= */}
         {step === 1 && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-3.5">
-              {/* Opção 1: REDE / Empresa (CNPJ) */}
-              <button
-                type="button"
-                onClick={() => handleSelectPerfil('cnpj')}
-                className="group p-4 sm:p-5 rounded-2xl border-2 border-[#E5E7EB] hover:border-[#0F766E] bg-white hover:bg-teal-50/40 text-left transition-all shadow-xs hover:shadow-md cursor-pointer flex flex-col justify-between"
-              >
-                <div className="flex items-start justify-between mb-2">
-                  <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 text-[#0F766E] group-hover:bg-[#0F766E] group-hover:text-white flex items-center justify-center transition-colors">
-                    <Building2 className="w-5 h-5" />
-                  </div>
-                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-[#0F766E]">
-                    CNPJ
-                  </span>
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-[#1F2937] group-hover:text-[#0F766E] transition-colors flex items-center justify-between">
-                    <span>{t.signup.optionCnpjTitle}</span>
-                    <ChevronRight className="w-4 h-4 text-[#9CA3AF] group-hover:text-[#0F766E] group-hover:translate-x-0.5 transition-all" />
-                  </div>
-                  <p className="text-xs text-[#4B5563] mt-1.5 leading-relaxed">
-                    {t.signup.optionCnpjDesc}
-                  </p>
-                </div>
-              </button>
-
-              {/* Opção 2: Profissional / Gerente (CPF) */}
-              <button
-                type="button"
-                onClick={() => handleSelectPerfil('cpf')}
-                className="group p-4 sm:p-5 rounded-2xl border-2 border-[#E5E7EB] hover:border-[#0F766E] bg-white hover:bg-teal-50/40 text-left transition-all shadow-xs hover:shadow-md cursor-pointer flex flex-col justify-between"
-              >
-                <div className="flex items-start justify-between mb-2">
-                  <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 text-[#0F766E] group-hover:bg-[#0F766E] group-hover:text-white flex items-center justify-center transition-colors">
-                    <UserCheck className="w-5 h-5" />
-                  </div>
-                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-[#0F766E]">
-                    CPF
-                  </span>
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-[#1F2937] group-hover:text-[#0F766E] transition-colors flex items-center justify-between">
-                    <span>{t.signup.optionCpfTitle}</span>
-                    <ChevronRight className="w-4 h-4 text-[#9CA3AF] group-hover:text-[#0F766E] group-hover:translate-x-0.5 transition-all" />
-                  </div>
-                  <p className="text-xs text-[#4B5563] mt-1.5 leading-relaxed">
-                    {t.signup.optionCpfDesc}
-                  </p>
-                </div>
-              </button>
+          <form onSubmit={irParaPasso2} className="space-y-4">
+            {/* Nome completo */}
+            <div>
+              <label htmlFor="signup-name" className={labelCls}>
+                {t.signup.fullName} <span className="text-rose-500">*</span>
+              </label>
+              <div className="relative">
+                <User className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  id="signup-name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Ex: Carlos Santos"
+                  autoComplete="name"
+                  className={inputCls('name')}
+                  disabled={loading}
+                />
+              </div>
+              {fieldErrors.name && <p className={erroCls}>{fieldErrors.name}</p>}
             </div>
 
-            <p className="text-center text-[11px] text-[#6B7280] pt-2">
-              {t.signup.promptTapOption}
-            </p>
-          </div>
+            {/* Telefone */}
+            <div>
+              <label htmlFor="signup-phone" className={labelCls}>
+                {t.signup.phone} <span className="text-rose-500">*</span>
+              </label>
+              <div className="relative">
+                <Phone className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  id="signup-phone"
+                  type="tel"
+                  value={telefone}
+                  onChange={(e) => setTelefone(formatPhoneBR(e.target.value))}
+                  placeholder="(00) 90000-0000"
+                  autoComplete="tel"
+                  className={inputCls('telefone')}
+                  disabled={loading}
+                />
+              </div>
+              {fieldErrors.telefone && <p className={erroCls}>{fieldErrors.telefone}</p>}
+            </div>
+
+            {/* E-mail */}
+            <div>
+              <label htmlFor="signup-email" className={labelCls}>
+                {t.common.email} <span className="text-rose-500">*</span>
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  id="signup-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="seu@email.com"
+                  autoComplete="email"
+                  className={inputCls('email')}
+                  disabled={loading}
+                />
+              </div>
+              {fieldErrors.email && <p className={erroCls}>{fieldErrors.email}</p>}
+            </div>
+
+            {/* Senha */}
+            <div>
+              <label htmlFor="signup-password" className={labelCls}>
+                {t.common.password} <span className="text-rose-500">*</span>{' '}
+                <span className="text-[11px] text-[#6B7280] font-normal lowercase">
+                  {t.signup.passwordRequirements}
+                </span>
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  id="signup-password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  autoComplete="new-password"
+                  className={inputCls('password')}
+                  disabled={loading}
+                />
+              </div>
+              <PasswordStrengthMeter password={password} />
+              {fieldErrors.password && <p className={erroCls}>{fieldErrors.password}</p>}
+            </div>
+
+            {/* Confirmar senha */}
+            <div>
+              <label htmlFor="signup-confirm" className={labelCls}>
+                {t.common.confirmPassword} <span className="text-rose-500">*</span>
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  id="signup-confirm"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="••••••••"
+                  autoComplete="new-password"
+                  className={inputCls('confirmPassword')}
+                  disabled={loading}
+                />
+              </div>
+              {fieldErrors.confirmPassword && (
+                <p className={erroCls}>{fieldErrors.confirmPassword}</p>
+              )}
+            </div>
+
+            {/* Ações */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-2.5 px-4 bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold text-sm rounded-xl shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
+            >
+              {t.common.continue}
+            </button>
+          </form>
         )}
 
         {/* ========================================================= */}
-        {/* PASSO 2: FORMULÁRIOS CONFORME A OPÇÃO ESCOLHIDA           */}
+        {/* PASSO 2: PERFIL DE NEGÓCIO                                 */}
         {/* ========================================================= */}
         {step === 2 && (
           <form onSubmit={irParaPasso3} className="space-y-4">
-            {/* Banner com perfil ativo e botão rápido de troca */}
-            <div className="p-3 rounded-xl bg-teal-50/80 border border-teal-200 text-xs flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0" />
-                <span className="text-[#1F2937] font-semibold text-[11px]">
-                  {selectedPerfil === 'cpf'
-                    ? t.signup.activeProfileCpf
-                    : t.signup.activeProfileCnpj}
-                </span>
-              </div>
+            {/* Escolha do tipo de perfil — dois cartões compactos */}
+            <div
+              className="grid grid-cols-2 gap-2.5"
+              role="radiogroup"
+              aria-label={t.signup.step2Badge}
+            >
               <button
                 type="button"
-                onClick={handleBackToStep1}
-                className="text-[11px] font-bold text-[#0F766E] hover:underline cursor-pointer"
+                role="radio"
+                aria-checked={selectedPerfil === 'cnpj'}
+                onClick={() => setSelectedPerfil('cnpj')}
+                className={`p-3 rounded-xl border-2 text-left transition-all cursor-pointer ${
+                  selectedPerfil === 'cnpj'
+                    ? 'border-[#0F766E] bg-teal-50/60'
+                    : 'border-[#E5E7EB] bg-white hover:border-[#0F766E]'
+                }`}
               >
-                {t.signup.change}
+                <Building2
+                  className={`w-5 h-5 mb-1.5 ${selectedPerfil === 'cnpj' ? 'text-[#0F766E]' : 'text-[#9CA3AF]'}`}
+                />
+                <span className="block text-xs font-bold text-[#1F2937]">
+                  {t.signup.optionCnpjTitle}
+                </span>
+                <span className="block text-[10px] font-bold mt-1 text-[#0F766E]">CNPJ</span>
+              </button>
+
+              <button
+                type="button"
+                role="radio"
+                aria-checked={selectedPerfil === 'cpf'}
+                onClick={() => setSelectedPerfil('cpf')}
+                className={`p-3 rounded-xl border-2 text-left transition-all cursor-pointer ${
+                  selectedPerfil === 'cpf'
+                    ? 'border-[#0F766E] bg-teal-50/60'
+                    : 'border-[#E5E7EB] bg-white hover:border-[#0F766E]'
+                }`}
+              >
+                <UserCheck
+                  className={`w-5 h-5 mb-1.5 ${selectedPerfil === 'cpf' ? 'text-[#0F766E]' : 'text-[#9CA3AF]'}`}
+                />
+                <span className="block text-xs font-bold text-[#1F2937]">
+                  {t.signup.optionCpfTitle}
+                </span>
+                <span className="block text-[10px] font-bold mt-1 text-[#0F766E]">CPF</span>
               </button>
             </div>
 
-            {/* ----------------------------------------------------- */}
-            {/* FORMULÁRIO CPF (PROFISSIONAL) — ENXUTO                */}
-            {/* ----------------------------------------------------- */}
-            {selectedPerfil === 'cpf' && (
+            {/* Campos conforme o perfil */}
+            {selectedPerfil === 'cnpj' ? (
               <>
-                {/* Nome completo */}
+                {/* Nome da empresa / rede */}
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#374151] mb-1.5">
-                    {t.signup.fullName} <span className="text-rose-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <User className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Ex: Carlos Santos"
-                      autoComplete="name"
-                      className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
-                        fieldErrors.name
-                          ? 'border-rose-500 focus:ring-rose-500/30'
-                          : 'border-[#E5E7EB] focus:border-[#0F766E]'
-                      } rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF]`}
-                      disabled={loading}
-                    />
-                  </div>
-                  {fieldErrors.name && (
-                    <p className="text-[11px] text-rose-600 mt-1 font-medium">{fieldErrors.name}</p>
-                  )}
-                </div>
-
-                {/* Telefone */}
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#374151] mb-1.5">
-                    {t.signup.phone} <span className="text-rose-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <Phone className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="tel"
-                      value={telefone}
-                      onChange={(e) => setTelefone(formatPhoneBR(e.target.value))}
-                      placeholder="(00) 90000-0000"
-                      autoComplete="tel"
-                      className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
-                        fieldErrors.telefone
-                          ? 'border-rose-500 focus:ring-rose-500/30'
-                          : 'border-[#E5E7EB] focus:border-[#0F766E]'
-                      } rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF]`}
-                      disabled={loading}
-                    />
-                  </div>
-                  {fieldErrors.telefone && (
-                    <p className="text-[11px] text-rose-600 mt-1 font-medium">
-                      {fieldErrors.telefone}
-                    </p>
-                  )}
-                </div>
-
-                {/* Cargo */}
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#374151] mb-1.5">
-                    {t.signup.role} <span className="text-rose-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <Briefcase className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={cargo}
-                      onChange={(e) => setCargo(e.target.value)}
-                      placeholder="Ex: Gerente de Loja, Encarregado, Líder Operacional..."
-                      autoComplete="organization-title"
-                      className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
-                        fieldErrors.cargo
-                          ? 'border-rose-500 focus:ring-rose-500/30'
-                          : 'border-[#E5E7EB] focus:border-[#0F766E]'
-                      } rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF]`}
-                      disabled={loading}
-                    />
-                  </div>
-                  {fieldErrors.cargo && (
-                    <p className="text-[11px] text-rose-600 mt-1 font-medium">
-                      {fieldErrors.cargo}
-                    </p>
-                  )}
-                </div>
-
-                {/* Empresa (OPCIONAL) */}
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#374151] mb-1.5">
-                    {t.signup.company}{' '}
-                    <span className="text-[#6B7280] font-normal lowercase">
-                      {t.signup.companyOptional}
-                    </span>
-                  </label>
-                  <div className="relative">
-                    <Building2 className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={empresa}
-                      onChange={(e) => setEmpresa(e.target.value)}
-                      placeholder="Ex: Supermercados Estrela (opcional)"
-                      autoComplete="organization"
-                      className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#E5E7EB] focus:border-[#0F766E] rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF]"
-                      disabled={loading}
-                    />
-                  </div>
-                  <p className="text-[11px] text-[#6B7280] mt-1">{t.signup.companyHint}</p>
-                </div>
-              </>
-            )}
-
-            {/* ----------------------------------------------------- */}
-            {/* FORMULÁRIO CNPJ (REDE/EMPRESA) — AMPLIADO             */}
-            {/* ----------------------------------------------------- */}
-            {selectedPerfil === 'cnpj' && (
-              <>
-                {/* Nome do responsável */}
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#374151] mb-1.5">
-                    {t.signup.respName} <span className="text-rose-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <User className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Ex: Maria Fernandes"
-                      autoComplete="name"
-                      className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
-                        fieldErrors.name
-                          ? 'border-rose-500 focus:ring-rose-500/30'
-                          : 'border-[#E5E7EB] focus:border-[#0F766E]'
-                      } rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF]`}
-                      disabled={loading}
-                    />
-                  </div>
-                  {fieldErrors.name && (
-                    <p className="text-[11px] text-rose-600 mt-1 font-medium">{fieldErrors.name}</p>
-                  )}
-                </div>
-
-                {/* Razão Social / Nome da Empresa / Rede */}
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#374151] mb-1.5">
+                  <label htmlFor="signup-empresa" className={labelCls}>
                     {t.signup.companyName} <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
                     <Building2 className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
+                      id="signup-empresa"
                       type="text"
                       value={empresa}
                       onChange={(e) => setEmpresa(e.target.value)}
                       placeholder="Ex: Supermercados Alvorada Ltda"
                       autoComplete="organization"
-                      className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
-                        fieldErrors.empresa
-                          ? 'border-rose-500 focus:ring-rose-500/30'
-                          : 'border-[#E5E7EB] focus:border-[#0F766E]'
-                      } rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF]`}
+                      className={inputCls('empresa')}
                       disabled={loading}
                     />
                   </div>
-                  {fieldErrors.empresa && (
-                    <p className="text-[11px] text-rose-600 mt-1 font-medium">
-                      {fieldErrors.empresa}
-                    </p>
-                  )}
+                  {fieldErrors.empresa && <p className={erroCls}>{fieldErrors.empresa}</p>}
                 </div>
 
-                {/* CNPJ e Telefone lado a lado em telas maiores */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#374151] mb-1.5">
-                      {t.signup.cnpj}{' '}
-                      <span className="text-[#6B7280] font-normal lowercase">
-                        {t.signup.companyOptional}
-                      </span>
-                    </label>
-                    <div className="relative">
-                      <FileText className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="text"
-                        value={cnpj}
-                        onChange={(e) => setCnpj(formatCNPJ(e.target.value))}
-                        placeholder="00.000.000/0000-00"
-                        autoComplete="off"
-                        className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#E5E7EB] focus:border-[#0F766E] rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF]"
-                        disabled={loading}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#374151] mb-1.5">
-                      {t.signup.phone} <span className="text-rose-500">*</span>
-                    </label>
-                    <div className="relative">
-                      <Phone className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="tel"
-                        value={telefone}
-                        onChange={(e) => setTelefone(formatPhoneBR(e.target.value))}
-                        placeholder="(00) 90000-0000"
-                        autoComplete="tel"
-                        className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
-                          fieldErrors.telefone
-                            ? 'border-rose-500 focus:ring-rose-500/30'
-                            : 'border-[#E5E7EB] focus:border-[#0F766E]'
-                        } rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF]`}
-                        disabled={loading}
-                      />
-                    </div>
-                    {fieldErrors.telefone && (
-                      <p className="text-[11px] text-rose-600 mt-1 font-medium">
-                        {fieldErrors.telefone}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Segmento de Atuação */}
-                <div className="space-y-2 p-3 bg-[#F7F7F5] rounded-xl border border-[#E5E7EB]">
-                  <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#374151] mb-1">
-                      {t.signup.segment}
-                    </label>
-                    <select
-                      value={
-                        (VAREJO_SEGMENTOS as readonly string[]).includes(segmento)
-                          ? segmento
-                          : 'Outro'
-                      }
-                      onChange={(e) => {
-                        const val = e.target.value
-                        setSegmento(val)
-                        if (val !== 'Outro') setOutroSegmento('')
-                      }}
-                      className="w-full px-2.5 py-2 text-xs bg-white border border-[#E5E7EB] rounded-lg outline-none text-[#1F2937]"
-                    >
-                      {VAREJO_SEGMENTOS.map((seg) => (
-                        <option key={seg} value={seg}>
-                          {seg}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {segmento === 'Outro' && (
-                    <div className="pt-1">
-                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#374151] mb-1">
-                        {t.signup.specifySegment}
-                      </label>
-                      <input
-                        type="text"
-                        value={outroSegmento}
-                        onChange={(e) => setOutroSegmento(e.target.value)}
-                        placeholder="Ex: Ótica, Joalheria, etc."
-                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#E5E7EB] focus:border-[#0F766E] rounded-lg outline-none text-[#1F2937]"
-                      />
-                    </div>
-                  )}
-                </div>
-
-                {/* Diagnóstico Operacional */}
-                <div className="pt-2 border-t border-[#E5E7EB] space-y-3.5">
-                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F766E]">
-                    <HelpCircle className="w-3.5 h-3.5" />
-                    <span>{t.signup.diagnosisTitle}</span>
-                  </div>
-
-                  {/* Maiores gargalos ou problemas */}
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#374151] mb-1 flex items-center gap-1">
-                      <AlertTriangle className="w-3 h-3 text-amber-500" />
-                      <span>{t.signup.bottlenecksLabel}</span>
-                      <span className="text-[#6B7280] font-normal lowercase">
-                        {t.signup.companyOptional}
-                      </span>
-                    </label>
-                    <textarea
-                      value={gargalos}
-                      onChange={(e) => setGargalos(e.target.value)}
-                      rows={2}
-                      placeholder={t.signup.bottlenecksPlaceholder}
-                      className="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-[#E5E7EB] focus:border-[#0F766E] rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF] resize-none"
-                      disabled={loading}
-                    />
-                  </div>
-
-                  {/* Informações do negócio */}
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#374151] mb-1">
-                      {t.signup.businessInfoLabel}{' '}
-                      <span className="text-[#6B7280] font-normal lowercase">
-                        {t.signup.companyOptional}
-                      </span>
-                    </label>
+                {/* CNPJ (opcional) */}
+                <div>
+                  <label htmlFor="signup-cnpj" className={labelCls}>
+                    {t.signup.cnpj}{' '}
+                    <span className="text-[#6B7280] font-normal lowercase">
+                      {t.signup.companyOptional}
+                    </span>
+                  </label>
+                  <div className="relative">
+                    <FileText className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
+                      id="signup-cnpj"
                       type="text"
-                      value={infoNegocio}
-                      onChange={(e) => setInfoNegocio(e.target.value)}
-                      placeholder={t.signup.businessInfoPlaceholder}
-                      className="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-[#E5E7EB] focus:border-[#0F766E] rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF]"
+                      value={cnpj}
+                      onChange={(e) => setCnpj(formatCNPJ(e.target.value))}
+                      placeholder="00.000.000/0000-00"
+                      autoComplete="off"
+                      className={inputCls()}
                       disabled={loading}
                     />
-                    <p className="text-[11px] text-[#6B7280] mt-1">{t.signup.businessInfoHint}</p>
-                  </div>
-
-                  {/* Inventário */}
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#374151] mb-1 flex items-center gap-1">
-                      <Boxes className="w-3 h-3 text-[#0F766E]" />
-                      <span>{t.signup.inventoryLabel}</span>
-                    </label>
-                    <select
-                      value={inventarioSituacao}
-                      onChange={(e) =>
-                        setInventarioSituacao(
-                          e.target.value as 'rotativo' | 'anual' | 'sem_controle' | '',
-                        )
-                      }
-                      className="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-[#E5E7EB] focus:border-[#0F766E] rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937]"
-                      disabled={loading}
-                    >
-                      <option value="">{t.signup.inventorySelectPrompt}</option>
-                      <option value="rotativo">{t.signup.inventoryOption1}</option>
-                      <option value="anual">{t.signup.inventoryOption2}</option>
-                      <option value="sem_controle">{t.signup.inventoryOption3}</option>
-                    </select>
                   </div>
                 </div>
               </>
+            ) : (
+              /* Cargo (apenas perfil profissional) */
+              <div>
+                <label htmlFor="signup-cargo" className={labelCls}>
+                  {t.signup.role} <span className="text-rose-500">*</span>
+                </label>
+                <div className="relative">
+                  <Briefcase className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    id="signup-cargo"
+                    type="text"
+                    value={cargo}
+                    onChange={(e) => setCargo(e.target.value)}
+                    placeholder="Ex: Gerente de Loja, Encarregado, Líder Operacional..."
+                    autoComplete="organization-title"
+                    className={inputCls('cargo')}
+                    disabled={loading}
+                  />
+                </div>
+                {fieldErrors.cargo && <p className={erroCls}>{fieldErrors.cargo}</p>}
+              </div>
             )}
 
-            {/* ----------------------------------------------------- */}
-            {/* CREDENCIAIS DE ACESSO (COMUNS A AMBOS OS PERFIS)      */}
-            {/* ----------------------------------------------------- */}
-            <div className="pt-2 border-t border-[#E5E7EB] space-y-3.5">
-              {/* E-mail */}
+            {/* Segmento de atuação */}
+            <div className="space-y-2 p-3 bg-[#F7F7F5] rounded-xl border border-[#E5E7EB]">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#374151] mb-1.5">
-                  {t.common.email} <span className="text-rose-500">*</span>
+                <label
+                  htmlFor="signup-segmento"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-[#374151] mb-1"
+                >
+                  {t.signup.segment}
                 </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="seu@email.com"
-                    autoComplete="email"
-                    className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
-                      fieldErrors.email
-                        ? 'border-rose-500 focus:ring-rose-500/30'
-                        : 'border-[#E5E7EB] focus:border-[#0F766E]'
-                    } rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF]`}
-                    disabled={loading}
-                  />
-                </div>
-                {fieldErrors.email && (
-                  <p className="text-[11px] text-rose-600 mt-1 font-medium">{fieldErrors.email}</p>
-                )}
+                <select
+                  id="signup-segmento"
+                  value={
+                    (VAREJO_SEGMENTOS as readonly string[]).includes(segmento) ? segmento : 'Outro'
+                  }
+                  onChange={(e) => {
+                    const val = e.target.value
+                    setSegmento(val)
+                    if (val !== 'Outro') setOutroSegmento('')
+                  }}
+                  className="w-full px-2.5 py-2 text-xs bg-white border border-[#E5E7EB] rounded-lg outline-none text-[#1F2937]"
+                >
+                  {VAREJO_SEGMENTOS.map((seg) => (
+                    <option key={seg} value={seg}>
+                      {seg}
+                    </option>
+                  ))}
+                </select>
               </div>
 
-              {/* Senha */}
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#374151] mb-1.5">
-                  {t.common.password} <span className="text-rose-500">*</span>{' '}
-                  <span className="text-[11px] text-[#6B7280] font-normal lowercase">
-                    {t.signup.passwordRequirements}
+              {segmento === 'Outro' && (
+                <div className="pt-1">
+                  <label
+                    htmlFor="signup-outro-segmento"
+                    className="block text-[11px] font-semibold uppercase tracking-wider text-[#374151] mb-1"
+                  >
+                    {t.signup.specifySegment}
+                  </label>
+                  <input
+                    id="signup-outro-segmento"
+                    type="text"
+                    value={outroSegmento}
+                    onChange={(e) => setOutroSegmento(e.target.value)}
+                    placeholder="Ex: Ótica, Joalheria, etc."
+                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#E5E7EB] focus:border-[#0F766E] rounded-lg outline-none text-[#1F2937]"
+                  />
+                </div>
+              )}
+
+              {/* Informações do negócio (opcional) */}
+              <div className="pt-1">
+                <label
+                  htmlFor="signup-info"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-[#374151] mb-1"
+                >
+                  {t.signup.businessInfoLabel}{' '}
+                  <span className="text-[#6B7280] font-normal lowercase">
+                    {t.signup.companyOptional}
                   </span>
                 </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    autoComplete="new-password"
-                    className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
-                      fieldErrors.password
-                        ? 'border-rose-500 focus:ring-rose-500/30'
-                        : 'border-[#E5E7EB] focus:border-[#0F766E]'
-                    } rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF]`}
-                    disabled={loading}
-                  />
-                </div>
-                <PasswordStrengthMeter password={password} />
-                {fieldErrors.password && (
-                  <p className="text-[11px] text-rose-600 mt-1 font-medium">
-                    {fieldErrors.password}
-                  </p>
-                )}
-              </div>
-
-              {/* Confirmar senha */}
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#374151] mb-1.5">
-                  {t.common.confirmPassword} <span className="text-rose-500">*</span>
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="••••••••"
-                    autoComplete="new-password"
-                    className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
-                      fieldErrors.confirmPassword
-                        ? 'border-rose-500 focus:ring-rose-500/30'
-                        : 'border-[#E5E7EB] focus:border-[#0F766E]'
-                    } rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF]`}
-                    disabled={loading}
-                  />
-                </div>
-                {fieldErrors.confirmPassword && (
-                  <p className="text-[11px] text-rose-600 mt-1 font-medium">
-                    {fieldErrors.confirmPassword}
-                  </p>
-                )}
+                <input
+                  id="signup-info"
+                  type="text"
+                  value={infoNegocio}
+                  onChange={(e) => setInfoNegocio(e.target.value)}
+                  placeholder={t.signup.businessInfoPlaceholder}
+                  className="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-[#E5E7EB] focus:border-[#0F766E] rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF]"
+                  disabled={loading}
+                />
+                <p className="text-[11px] text-[#6B7280] mt-1">{t.signup.businessInfoHint}</p>
               </div>
             </div>
 
-            {/* Ações do Formulário */}
+            {/* Ações */}
             <div className="pt-2 flex flex-col sm:flex-row gap-2">
               <button
                 type="button"
-                onClick={handleBackToStep1}
+                onClick={() => setStep(1)}
                 disabled={loading}
-                className="w-full sm:w-1/3 py-2.5 px-4 bg-white hover:bg-gray-50 border border-[#E5E7EB] text-[#374151] font-semibold text-sm rounded-xl transition-all cursor-pointer flex items-center justify-center"
+                className="w-full sm:w-1/3 py-2.5 px-4 bg-white hover:bg-gray-50 border border-[#E5E7EB] text-[#374151] font-semibold text-sm rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
               >
+                <ChevronLeft className="w-4 h-4" />
                 {t.common.back}
               </button>
 
@@ -935,14 +704,14 @@ export default function Signup() {
                 disabled={loading}
                 className="w-full sm:w-2/3 py-2.5 px-4 bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold text-sm rounded-xl shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
               >
-                {t.signup.step3BtnContinuar}
+                {t.common.continue}
               </button>
             </div>
           </form>
         )}
 
         {/* ========================================================= */}
-        {/* PASSO 3: ESCOLHA DE MÓDULOS                               */}
+        {/* PASSO 3: PLANO E MÓDULOS                                   */}
         {/* ========================================================= */}
         {step === 3 && (
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -1041,7 +810,7 @@ export default function Signup() {
               </div>
             )}
 
-            {/* Ações do Formulário */}
+            {/* Ações */}
             <div className="pt-2 flex flex-col sm:flex-row gap-2">
               <button
                 type="button"

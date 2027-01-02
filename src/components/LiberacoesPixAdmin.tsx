@@ -77,10 +77,10 @@ export default function LiberacoesPixAdmin() {
           [`max_${s.item as ItemAmpliavel}`]: INCREMENTO[s.item as ItemAmpliavel] ?? 1,
         })
         await recarregar()
-        await resolverSolicitacaoPix(s.id, novoStatus, s.usuario_nome || 'Admin')
+        await resolverSolicitacaoPix(s.id, novoStatus, s.expand?.usuario?.name || 'Admin')
         toast({ title: t.common.adminPixLiberado })
       } else {
-        await resolverSolicitacaoPix(s.id, novoStatus, s.usuario_nome || 'Admin')
+        await resolverSolicitacaoPix(s.id, novoStatus, s.expand?.usuario?.name || 'Admin')
         toast({ title: t.common.adminPixRecusado })
       }
       await carregar()
@@ -134,11 +134,11 @@ export default function LiberacoesPixAdmin() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-[#1F2937] truncate">
-                      {s.usuario_nome || s.usuario_email}
+                      {s.expand?.usuario?.name || s.expand?.usuario?.email}
                     </p>
                     <p className="text-[11px] text-muted-foreground truncate">
-                      {s.usuario_email}
-                      {s.cliente_nome ? ` · ${s.cliente_nome}` : ''}
+                      {s.expand?.usuario?.email}
+                      {s.expand?.cliente?.nome ? ` · ${s.expand.cliente.nome}` : ''}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
