@@ -37,6 +37,7 @@ import { InactivityWarningModal } from '@/components/InactivityWarningModal'
 import { BottomNavMobile } from '@/components/BottomNavMobile'
 import { QuickAccessHubModal } from '@/components/QuickAccessHubModal'
 import { ModeloDemonstrativoBanner } from '@/components/ModeloDemonstrativoBanner'
+import { AssistenteFlutuante } from '@/components/AssistenteFlutuante'
 
 import { getUserProfileType, isGestorGeralUser } from '@/lib/perfil-utils'
 import { usePwaInstall } from '@/hooks/use-pwa-install'
@@ -659,6 +660,9 @@ export default function Layout() {
       {!isAuthPage && user && (
         <BottomNavMobile isCampo={isGerente} onOpenMais={() => setMobileMenuOpen(true)} />
       )}
+
+      {/* Assistente virtual de ajuda (todos os usuários logados, todas as telas) */}
+      {!isAuthPage && user && <AssistenteFlutuante ativo={Boolean(user)} />}
     </div>
   )
 }
