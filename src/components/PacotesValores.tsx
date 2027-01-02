@@ -10,59 +10,92 @@ interface Pacote {
   itens: string[]
 }
 
-interface ItemIa {
+interface ItemExcedente {
   servico: string
   precoPt: string
   precoEn: string
 }
 
+// Entrada simbólica + cobrança por uso além do mínimo.
+// Conversão EN: R$ / 5,4 arredondado para cima (ver src/lib/monetizacao.ts).
 const PT = {
   titulo: 'Pacotes',
-  subtitulo: 'Cobrança desde o cadastro. Sem fidelidade.',
+  subtitulo: 'Entrada simbólica. Você paga pelo que usar além do mínimo.',
   lancamento: 'Valores de lançamento',
   porMes: '/mês',
   pacotes: [
     {
-      nome: 'Pacote Base',
-      precoPt: 'R$ 197',
-      precoEn: '$37',
+      nome: 'Essencial',
+      precoPt: 'R$ 39',
+      precoEn: '$8',
       descricao: 'Para começar a operar com a equipe.',
       itens: [
-        'Até 5 usuários',
+        'Até 2 usuários',
         '1 unidade',
         '1 módulo',
-        'Tráfego incluso: 500 execuções e 1.000 fotos por mês',
-        'Meu Dia, rotinas, validades e perdas',
+        '200 fotos/mês',
+        'Ao passar do mínimo, cobrança por uso',
       ],
     },
     {
-      nome: 'Pacote Gestão',
-      precoPt: 'R$ 397',
-      precoEn: '$74',
-      descricao: 'Para operações com várias frentes.',
+      nome: 'Gestão',
+      precoPt: 'R$ 59',
+      precoEn: '$11',
+      descricao: 'Para operações com mais de uma frente.',
       itens: [
-        'Até 15 usuários',
-        'Até 3 unidades',
-        'Até 3 módulos',
-        'Tráfego ampliado de execuções e fotos',
+        'Até 5 usuários',
+        '2 unidades',
+        '2 módulos',
+        '500 fotos/mês',
+        'Ao passar do mínimo, cobrança por uso',
       ],
     },
     {
-      nome: 'Pacote Corporativo',
-      precoPt: 'R$ 697',
-      precoEn: '$130',
+      nome: 'Corporativo',
+      precoPt: 'R$ 79',
+      precoEn: '$15',
       descricao: 'Para a empresa inteira integrada.',
-      itens: ['Até 30 usuários', 'Até 10 unidades', 'Módulos à escolha', 'IA incluída'],
+      itens: [
+        'Até 10 usuários',
+        '3 unidades',
+        '4 módulos',
+        '1.500 fotos/mês',
+        'Ao passar do mínimo, cobrança por uso',
+      ],
     },
   ] as Pacote[],
-  iaTitulo: 'IA por uso (Base e Gestão)',
+  alemTitulo: 'Além do mínimo',
+  alemDesc: 'Passou do mínimo incluído no pacote? Você paga só pelo que usar, mensalmente.',
+  alem: [
+    {
+      servico: 'Usuário adicional',
+      precoPt: 'R$ 9/mês por usuário',
+      precoEn: '$2/month per user',
+    },
+    {
+      servico: 'Unidade adicional',
+      precoPt: 'R$ 19/mês por unidade',
+      precoEn: '$4/month per unit',
+    },
+    {
+      servico: 'Módulo adicional',
+      precoPt: 'a partir de R$ 29/mês',
+      precoEn: 'from $6/month',
+    },
+    {
+      servico: 'Tráfego de fotos',
+      precoPt: 'R$ 15/mês por bloco adicional de 1.000 fotos',
+      precoEn: '$3/month per extra block of 1,000 photos',
+    },
+  ] as ItemExcedente[],
+  iaTitulo: 'IA por uso — exemplos de serviços',
+  iaNota: 'Preços unitários, exibidos antes de executar.',
   ia: [
     { servico: 'Leitura de validade', precoPt: 'R$ 0,25', precoEn: '$0.05' },
     { servico: 'Resumo semanal', precoPt: 'R$ 1,50', precoEn: '$0.30' },
     { servico: 'Pergunta ao agente', precoPt: 'R$ 0,50', precoEn: '$0.10' },
     { servico: 'Análise de perdas', precoPt: 'R$ 2,00', precoEn: '$0.40' },
-  ] as ItemIa[],
-  iaInclusa: 'No Corporativo, a IA está incluída.',
+  ] as ItemExcedente[],
   fecho: 'Cobrança desde o cadastro. Sem fidelidade.',
   crie: 'Crie também suas próprias soluções a partir dos modelos.',
   notaLancamento: 'Valores de lançamento.',
@@ -73,51 +106,82 @@ const PT = {
 
 const EN = {
   titulo: 'Packages',
-  subtitulo: 'Billing starts at sign-up. No lock-in.',
+  subtitulo: 'Symbolic entry. You pay for what you use beyond the minimum.',
   lancamento: 'Launch prices',
   porMes: '/month',
   pacotes: [
     {
-      nome: 'Base Package',
-      precoPt: 'R$ 197',
-      precoEn: '$37',
+      nome: 'Essential',
+      precoPt: 'R$ 39',
+      precoEn: '$8',
       descricao: 'To start operating with your team.',
       itens: [
-        'Up to 5 users',
+        'Up to 2 users',
         '1 unit',
         '1 module',
-        'Traffic included: 500 executions and 1,000 photos per month',
-        'My Day, routines, expirations and losses',
+        '200 photos/month',
+        'Beyond the minimum, pay per use',
       ],
     },
     {
-      nome: 'Management Package',
-      precoPt: 'R$ 397',
-      precoEn: '$74',
-      descricao: 'For operations with several fronts.',
+      nome: 'Management',
+      precoPt: 'R$ 59',
+      precoEn: '$11',
+      descricao: 'For operations with more than one front.',
       itens: [
-        'Up to 15 users',
-        'Up to 3 units',
-        'Up to 3 modules',
-        'Expanded execution and photo traffic',
+        'Up to 5 users',
+        '2 units',
+        '2 modules',
+        '500 photos/month',
+        'Beyond the minimum, pay per use',
       ],
     },
     {
-      nome: 'Corporate Package',
-      precoPt: 'R$ 697',
-      precoEn: '$130',
+      nome: 'Corporate',
+      precoPt: 'R$ 79',
+      precoEn: '$15',
       descricao: 'For the whole company, integrated.',
-      itens: ['Up to 30 users', 'Up to 10 units', 'Modules of your choice', 'AI included'],
+      itens: [
+        'Up to 10 users',
+        '3 units',
+        '4 modules',
+        '1,500 photos/month',
+        'Beyond the minimum, pay per use',
+      ],
     },
   ] as Pacote[],
-  iaTitulo: 'AI per use (Base and Management)',
+  alemTitulo: 'Beyond the minimum',
+  alemDesc: 'Passed the minimum included in the package? You pay only for what you use, monthly.',
+  alem: [
+    {
+      servico: 'Additional user',
+      precoPt: 'R$ 9/mês por usuário',
+      precoEn: '$2/month per user',
+    },
+    {
+      servico: 'Additional unit',
+      precoPt: 'R$ 19/mês por unidade',
+      precoEn: '$4/month per unit',
+    },
+    {
+      servico: 'Additional module',
+      precoPt: 'a partir de R$ 29/mês',
+      precoEn: 'from $6/month',
+    },
+    {
+      servico: 'Photo traffic',
+      precoPt: 'R$ 15/mês por bloco adicional de 1.000 fotos',
+      precoEn: '$3/month per extra block of 1,000 photos',
+    },
+  ] as ItemExcedente[],
+  iaTitulo: 'AI per use — example services',
+  iaNota: 'Unit prices, shown before running.',
   ia: [
     { servico: 'Expiration reading', precoPt: 'R$ 0.25', precoEn: '$0.05' },
     { servico: 'Weekly summary', precoPt: 'R$ 1.50', precoEn: '$0.30' },
     { servico: 'Question to the agent', precoPt: 'R$ 0.50', precoEn: '$0.10' },
     { servico: 'Loss analysis', precoPt: 'R$ 2.00', precoEn: '$0.40' },
-  ] as ItemIa[],
-  iaInclusa: 'On the Corporate package, AI is included.',
+  ] as ItemExcedente[],
   fecho: 'Billing starts at sign-up. No lock-in.',
   crie: 'You can also build your own solutions from the templates.',
   notaLancamento: 'Launch prices.',
@@ -154,12 +218,15 @@ export function PacotesValores({ emIngles }: PacotesValoresProps) {
               <span className="text-sm font-semibold text-[#6B7280]"> {s.porMes}</span>
             </p>
             <ul role="list" className="space-y-2 text-sm text-[#1F2937] flex-1">
-              {p.itens.map((item) => (
+              {p.itens.map((item, i) => (
                 <li key={item} className="flex gap-2">
                   <span aria-hidden="true" className="text-[#0F766E]">
                     •
                   </span>
-                  <span>{item}</span>
+                  {/* Última linha: a cobrança por uso ao passar do mínimo */}
+                  <span className={i === p.itens.length - 1 ? 'text-[#0F766E] font-medium' : ''}>
+                    {item}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -168,7 +235,26 @@ export function PacotesValores({ emIngles }: PacotesValoresProps) {
       </ul>
 
       <div className="space-y-4 pt-6 border-t-2 border-[#0F766E]/15">
-        <h3 className="text-base font-bold text-[#1F2937] tracking-tight">{s.iaTitulo}</h3>
+        <div className="space-y-1">
+          <h3 className="text-base font-bold text-[#1F2937] tracking-tight">{s.alemTitulo}</h3>
+          <p className="text-xs text-[#6B7280]">{s.alemDesc}</p>
+        </div>
+        <ul role="list" className="divide-y divide-[#E5E7EB]">
+          {s.alem.map((item) => (
+            <li key={item.servico} className="py-3 flex items-baseline justify-between gap-4">
+              <span className="text-sm font-medium text-[#1F2937]">{item.servico}</span>
+              <span className="text-sm font-bold font-mono text-[#0F766E] shrink-0 text-right">
+                {emIngles ? item.precoEn : item.precoPt}
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        {/* IA por uso: dentro de "Além do mínimo", como exemplos de serviços */}
+        <div className="space-y-1 pt-2">
+          <h4 className="text-sm font-bold text-[#1F2937]">{s.iaTitulo}</h4>
+          <p className="text-xs text-[#6B7280]">{s.iaNota}</p>
+        </div>
         <ul role="list" className="divide-y divide-[#E5E7EB]">
           {s.ia.map((item) => (
             <li key={item.servico} className="py-3 flex items-baseline justify-between gap-4">
@@ -179,7 +265,6 @@ export function PacotesValores({ emIngles }: PacotesValoresProps) {
             </li>
           ))}
         </ul>
-        <p className="text-xs text-[#6B7280]">{s.iaInclusa}</p>
       </div>
 
       <p className="text-sm font-semibold text-[#0F766E] leading-relaxed">{s.fecho}</p>
