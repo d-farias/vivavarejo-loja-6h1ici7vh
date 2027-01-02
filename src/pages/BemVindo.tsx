@@ -43,7 +43,7 @@ import {
 import { ProtecaoDadosSecao } from '@/components/ProtecaoDadosSecao'
 import { LanguageSelector } from '@/components/LanguageSelector'
 import { useI18n } from '@/lib/i18n/context'
-import { BRL_PRICES, convertBrlToUsd, formatUsd } from '@/lib/monetizacao'
+import { PacotesValores } from '@/components/PacotesValores'
 
 interface SegmentOption {
   id: string
@@ -266,28 +266,8 @@ export default function BemVindo() {
     }
   }
 
-  // Versão EN: preços em dólar arredondados p/ cima (convertBrlToUsd); PT mantém R$
+  // Versão EN da caixa de valores: preços em dólar arredondados para cima (ver PacotesValores)
   const emIngles = locale === 'en'
-  const usd = (brl: number) => formatUsd(convertBrlToUsd(brl))
-  const valorExpUsuarios = emIngles
-    ? `+${usd(BRL_PRICES.usuario)}/month per user`
-    : '+R$ 9/mês por usuário'
-  const valorExpLojas = emIngles
-    ? `+${usd(BRL_PRICES.loja)}/month per store`
-    : '+R$ 19/mês por loja'
-  const valorExpModulos = emIngles
-    ? `from ${usd(BRL_PRICES.modulo)}/month per module`
-    : 'a partir de R$ 29/mês por módulo'
-  const valorExpRegistros = emIngles
-    ? `+${usd(BRL_PRICES.registros500)}/month per 500`
-    : '+R$ 15/mês por 500'
-  const valorExpFotos = emIngles
-    ? `+${usd(BRL_PRICES.fotos2gb)}/month per 2 GB`
-    : '+R$ 9/mês por 2 GB'
-  const valorPrecoValidade = emIngles ? usd(0.25) : 'R$ 0,25'
-  const valorPrecoResumo = emIngles ? usd(1.5) : 'R$ 1,50'
-  const valorPrecoAgente = emIngles ? usd(0.5) : 'R$ 0,50'
-  const valorPrecoPerdas = emIngles ? usd(2) : 'R$ 2,00'
 
   return (
     <div className="min-h-dvh bg-[#F7F7F5] text-[#1F2937] flex flex-col font-sans">
@@ -557,125 +537,8 @@ export default function BemVindo() {
         <section className="py-20 sm:py-28 px-4 sm:px-8 bg-white border-b border-[#E5E7EB]">
           <div className="max-w-4xl mx-auto">
             <div className="bg-[#F7F7F5] border border-[#E5E7EB] rounded-2xl p-6 sm:p-10 space-y-10">
-              {/* Cabeçalho da seção */}
-              <div className="text-center space-y-3">
-                <p className="text-xs uppercase tracking-[0.3em] text-[#6B7280]">
-                  {t.landing.valoresTitle}
-                </p>
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#1F2937] tracking-tight">
-                  {t.landing.valoresSpaceTitle}
-                </h2>
-              </div>
-
-              {/* Parte 1 — Tabela de Espaço */}
-              <div className="overflow-x-auto">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#4B5563] mb-3">
-                  {t.landing.valoresSpaceTitle}
-                </p>
-                <table className="w-full text-sm min-w-[480px]">
-                  <caption className="sr-only">{t.landing.valoresSpaceTitle}</caption>
-                  <thead>
-                    <tr className="border-b border-[#E5E7EB] text-left">
-                      <th
-                        scope="col"
-                        className="py-3 pr-4 text-xs font-bold uppercase tracking-wider text-[#6B7280]"
-                      >
-                        {t.landing.valoresColItem}
-                      </th>
-                      <th
-                        scope="col"
-                        className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-[#6B7280]"
-                      >
-                        {t.landing.valoresColFree}
-                      </th>
-                      <th
-                        scope="col"
-                        className="py-3 pl-4 text-xs font-bold uppercase tracking-wider text-[#0F766E]"
-                      >
-                        {t.landing.valoresColExpansion}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-[#1F2937]">
-                    {(
-                      [
-                        [t.landing.valoresItemUsuarios, '2', valorExpUsuarios],
-                        [t.landing.valoresItemLojas, '1', valorExpLojas],
-                        [
-                          t.landing.valoresItemModulos,
-                          t.landing.valoresFreeModulos,
-                          valorExpModulos,
-                        ],
-                        [t.landing.valoresItemRegistros, '50', valorExpRegistros],
-                        [t.landing.valoresItemFotos, '200', valorExpFotos],
-                      ] as const
-                    ).map(([item, gratis, expansao]) => (
-                      <tr key={item} className="border-b border-[#E5E7EB] last:border-0">
-                        <th
-                          scope="row"
-                          className="py-3.5 pr-4 text-left font-semibold text-[#1F2937] whitespace-nowrap"
-                        >
-                          {item}
-                        </th>
-                        <td className="py-3.5 px-4 font-semibold text-[#1F2937] whitespace-nowrap">
-                          {gratis}
-                        </td>
-                        <td className="py-3.5 pl-4 font-semibold text-[#0F766E] whitespace-nowrap">
-                          {expansao}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Parte 2 — IA por uso */}
-              <div className="space-y-4 pt-6 border-t-2 border-[#0F766E]/15">
-                <h3 className="text-base font-bold text-[#1F2937] tracking-tight">
-                  {t.landing.valoresAiTitle}
-                </h3>
-                <ul role="list" className="divide-y divide-[#E5E7EB]">
-                  {(
-                    [
-                      [t.landing.valoresAiValidade, valorPrecoValidade],
-                      [t.landing.valoresAiResumo, valorPrecoResumo],
-                      [t.landing.valoresAiAgente, valorPrecoAgente],
-                      [t.landing.valoresAiPerdas, valorPrecoPerdas],
-                    ] as const
-                  ).map(([servico, preco]) => (
-                    <li key={servico} className="py-3 flex items-baseline justify-between gap-4">
-                      <span className="text-sm font-medium text-[#1F2937]">{servico}</span>
-                      <span className="text-sm font-bold font-mono text-[#0F766E] shrink-0">
-                        {preco}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Linha de fecho */}
-              <p className="text-sm font-semibold text-[#0F766E] leading-relaxed">
-                {t.landing.valoresFecho}
-              </p>
-              <p className="text-sm font-medium text-[#0F766E] leading-relaxed">
-                {t.landing.valoresCrieSolucoes}
-              </p>
-
-              {/* Notas finas */}
-              <div className="space-y-2 pt-6 border-t border-[#E5E7EB]">
-                <p className="text-[11px] text-[#9CA3AF] leading-relaxed">
-                  {t.landing.valoresNote1}
-                </p>
-                <p className="text-[11px] text-[#9CA3AF] leading-relaxed">
-                  {t.landing.valoresNote2}
-                </p>
-                <p className="text-[11px] text-[#9CA3AF] leading-relaxed">
-                  {t.landing.valoresNote3}
-                </p>
-                <p className="text-[11px] text-[#6B7280] font-medium leading-relaxed pt-1">
-                  {emIngles ? t.common.valoresNotaEn : t.common.valoresNotaPix}
-                </p>
-              </div>
+              {/* Pacotes desde o cadastro, IA por uso, fecho e notas */}
+              <PacotesValores emIngles={emIngles} />
 
               {/* Links discretos para Termos e Privacidade */}
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-6 border-t border-[#E5E7EB] text-xs">

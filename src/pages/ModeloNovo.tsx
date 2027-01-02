@@ -4,6 +4,7 @@ import { useToast } from '@/hooks/use-toast'
 import { Button } from '@/components/ui/button'
 import { PixSimuladoModal } from '@/components/PixSimuladoModal'
 import { RodapeGrow } from '@/components/RodapeGrow'
+import { PacotesValores } from '@/components/PacotesValores'
 
 /* Página-modelo: mock navegável da nova proposta de monetização do VivaVarejo.
    Nada aqui toca dados reais — tudo é ilustrativo, sem chamadas de rede ou banco.
@@ -124,7 +125,7 @@ const ModeloNovoPage = () => {
                 className="rounded-full bg-[#1F2937] text-[#F7F7F5] hover:bg-[#0F766E] px-8"
                 asChild
               >
-                <Link to="/signup">Criar conta grátis</Link>
+                <Link to="/signup">Criar conta</Link>
               </Button>
               <Button
                 size="lg"
@@ -154,69 +155,9 @@ const ModeloNovoPage = () => {
         <section id="espaco" className="border-b border-[#E5E7EB] scroll-mt-20">
           <div className="max-w-6xl mx-auto px-4 sm:px-8 py-16 sm:py-24">
             <p className="text-xs uppercase tracking-[0.3em] text-[#6B7280] mb-3">Como funciona</p>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight max-w-2xl">
-              Uma base enxuta e gratuita. IA paga só pelo uso.
-            </h2>
-            <p className="mt-4 text-[#4B5563] max-w-xl">
-              Você começa grátis e expande quando quiser — em espaço, em inteligência ou criando as
-              suas próprias soluções.
-            </p>
-
-            {/* — 01 · ESPAÇO — */}
-            <article className="mt-14 max-w-3xl">
-              <div className="flex items-baseline gap-4">
-                <span className="text-6xl font-bold tracking-tight" aria-hidden="true">
-                  01
-                </span>
-                <h3 className="text-xl font-semibold">Espaço</h3>
-              </div>
-              <p className="mt-3 text-[#4B5563] max-w-xl">
-                Conta enxuta e gratuita: o essencial cabe no plano base. Quando a operação cresce,
-                você adiciona o que precisar, por Pix.
-              </p>
-
-              <table className="mt-8 w-full text-sm max-w-xl">
-                <caption className="sr-only">
-                  Limites do plano gratuito e valores de expansão
-                </caption>
-                <thead>
-                  <tr className="border-b border-[#E5E7EB]">
-                    <th scope="col" className="text-left py-3 font-medium text-[#4B5563]">
-                      Item
-                    </th>
-                    <th scope="col" className="text-left py-3 font-medium text-[#4B5563]">
-                      Grátis
-                    </th>
-                    <th scope="col" className="text-left py-3 font-medium text-[#4B5563]">
-                      Expansão
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(
-                    [
-                      ['Usuários', '2', '+ R$ 9/mês cada'],
-                      ['Lojas', '1', '+ R$ 19/mês cada'],
-                    ] as const
-                  ).map(([item, gratis, extra]) => (
-                    <tr key={item} className="border-b border-[#E5E7EB]">
-                      <th scope="row" className="text-left py-3.5 font-medium">
-                        {item}
-                      </th>
-                      <td className="py-3.5 font-semibold text-[#0F766E]">{gratis}</td>
-                      <td className="py-3.5 text-[#4B5563]">{extra}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              {/* Nota de responsabilidade do cliente */}
-              <p className="mt-6 text-xs text-[#6B7280] leading-relaxed max-w-xl">
-                Responsabilidade do cliente: os dados, fotos, rotinas e informações inseridos na
-                plataforma são de responsabilidade de quem os cadastra. O VivaVarejo fornece a
-                ferramenta; o conteúdo é seu.
-              </p>
-            </article>
+            <div className="mt-14">
+              <PacotesValores emIngles={false} />
+            </div>
 
             {/* — 02 · IA POR USO — */}
             <article className="mt-20 max-w-3xl">
@@ -364,7 +305,7 @@ const ModeloNovoPage = () => {
                 to="/signup"
                 className="text-sm font-semibold text-[#1F2937] underline underline-offset-8 decoration-[#0F766E] hover:text-[#0F766E] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               >
-                Criar conta grátis
+                Criar conta
               </Link>
               <Link
                 to="/previa"
