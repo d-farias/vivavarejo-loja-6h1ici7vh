@@ -50,6 +50,7 @@ import {
   Eye,
   CheckSquare,
   Sparkles,
+  Package,
 } from 'lucide-react'
 import { PainelGerencial } from '../components/PainelGerencial'
 import { ModeloFormModal } from '../components/ModeloFormModal'
@@ -79,6 +80,8 @@ import { AuditoriaAba } from '../components/AuditoriaAba'
 import { ProtecaoDadosSecao } from '../components/ProtecaoDadosSecao'
 import { PainelAcessosAnalytics } from '../components/PainelAcessosAnalytics'
 import LiberacoesPixAdmin from '../components/LiberacoesPixAdmin'
+import EditarPacoteAdminModal from '../components/EditarPacoteAdminModal'
+import { getPlanoLimites, aplicarLimite, LIMITE_INICIAL } from '../services/planoService'
 import { useLimiteGate } from '../hooks/useLimiteGate'
 import { ShieldCheck, History, Activity } from 'lucide-react'
 
@@ -240,6 +243,36 @@ export default function Admin() {
 
   // Modal de Contatos de Atendimento (Suporte e Especialista)
   const [contatosAtendimentoModalOpen, setContatosAtendimentoModalOpen] = useState(false)
+
+  // Modal "Editar pacote" (gestor geral → cliente): plan_limits do cliente
+  const [pacoteModal, setPacoteModal] = useState<{
+    open: boolean
+    clienteId: string
+    clienteNome: string
+    plan: { id: string; pacote?: string; modulos_escolhidos?: string[] | null } | null
+  }>({ open: false, clienteId: '', clienteNome: '', plan: null })
+
+  const abrirEditarPacote = async (cliente: Cliente) => {
+    try {
+      let plan = await getPlanoLimites(cliente.id)
+      if (!plan) {
+        // Cliente sem registro de plano ainda: cria o inicial (pacote Base, 1 módulo)
+        plan = await aplicarLimite(cliente.id, { ...LIMITE_INICIAL })
+      }
+      setPacoteModal({
+        open: true,
+        clienteId: cliente.id,
+        clienteNome: cliente.nome_exibicao || cliente.nome,
+        plan: {
+          id: plan.id,
+          pacote: plan.pacote ?? undefined,
+          modulos_escolhidos: plan.modulos_escolhidos ?? null,
+        },
+      })
+    } catch {
+      showFeedback(t.common.erroOcorreu, 'error')
+    }
+  }
 
   // Carregamento unificado com escopo para ADM Geral vs ADM de Rede
   const loadAll = useCallback(async () => {
@@ -1741,6 +1774,13 @@ export default function Admin() {
                                 title="Editar cliente e marca white-label"
                               >
                                 <Edit2 className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => abrirEditarPacote(cliente)}
+                                className="p-1.5 text-[#4B5563] hover:text-[#0F766E] rounded hover:bg-teal-50"
+                                title={t.common.editarPacoteBotao}
+                              >
+                                <Package className="w-4 h-4" />
                               </button>
                               <button
                                 onClick={() => prepareDeleteCliente(cliente)}
@@ -3785,6 +3825,15 @@ export default function Admin() {
           loadAll()
           showFeedback('Contatos de atendimento atualizados!')
         }}
+      />
+
+      {/* ==================== MODAL EDITAR PACOTE DO CLIENTE (gestor geral) ==================== */}
+      <EditarPacoteAdminModal
+        open={pacoteModal.open}
+        onClose={() => setPacoteModal({ open: false, clienteId: '', clienteNome: '', plan: null })}
+        plan={pacoteModal.plan}
+        clienteNome={pacoteModal.clienteNome}
+        onSaved={() => showFeedback(t.common.editarPacoteSalvo)}
       />
 
       {/* ==================== DIÁLOGO DE EXCLUSÃO ==================== */}

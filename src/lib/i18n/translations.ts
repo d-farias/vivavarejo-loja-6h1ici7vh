@@ -34,6 +34,8 @@ export const translations = {
       editarPacoteSalvo: 'Pacote e módulos atualizados!',
       editarPacoteNotaPix:
         'A troca não cobra sozinha. Para ampliar limites (usuários, lojas, registros), use o fluxo de Pix em Ampliar.',
+      editarPacoteClienteDesc:
+        'Edite o pacote e os módulos da conta de {cliente}. A validação continua no servidor (só pacote e módulos, cotas por pacote).',
       meuPlanoPixTitulo: 'Pagamento via Pix',
       meuPlanoPixDesc:
         'Pague o valor com a chave Pix abaixo e clique em "Já paguei". A liberação é feita manualmente em até algumas horas.',
@@ -412,6 +414,20 @@ export const translations = {
       step3ErroMinimo: 'Escolha ao menos 1 módulo para continuar.',
       step3BtnVoltar: 'Voltar aos dados',
       step3BtnContinuar: 'Continuar com os módulos escolhidos',
+      errNomeObrigatorio: 'O nome completo é obrigatório',
+      errTelefoneObrigatorio: 'O telefone / WhatsApp é obrigatório',
+      errTelefoneInvalido: 'Informe um telefone com DDD válido',
+      errEmailObrigatorio: 'O e-mail é obrigatório',
+      errEmailInvalido: 'Informe um e-mail válido',
+      errSenhaObrigatoria: 'A senha é obrigatória',
+      errSenhasDiferentes: 'As senhas não coincidem',
+      errSenhaRequisitos:
+        'A senha deve ter pelo menos 8 caracteres e conter letra maiúscula, minúscula e número.',
+      errEmpresaObrigatoria: 'O nome da empresa / rede é obrigatório',
+      errCargoObrigatorio: 'O cargo é obrigatório',
+      errEmailJaCadastrado: 'Este e-mail já está cadastrado. Faça login ou use outro e-mail.',
+      errEmailEmUso: 'Este e-mail já está em uso. Acesse a tela de login ou tente outro e-mail.',
+      errFalhaCriarConta: 'Falha ao criar conta. Verifique os dados e tente novamente.',
     },
     modulos: {
       agendaMeuDia: 'Agenda & Meu Dia',
@@ -636,6 +652,8 @@ export const translations = {
       editarPacoteSalvo: 'Package and modules updated!',
       editarPacoteNotaPix:
         'Changing does not charge by itself. To expand limits (users, stores, records), use the Pix flow in Expand.',
+      editarPacoteClienteDesc:
+        "Edit the package and modules of {cliente}'s account. Validation stays server-side (package and modules only, per-package quotas).",
       meuPlanoPixTitulo: 'Payment via Pix',
       meuPlanoPixDesc:
         'Pay the amount with the Pix key below and click "Already paid". Release is done manually within a few hours.',
@@ -1007,6 +1025,21 @@ export const translations = {
       step3ErroMinimo: 'Choose at least 1 module to continue.',
       step3BtnVoltar: 'Back to details',
       step3BtnContinuar: 'Continue with the chosen modules',
+      errNomeObrigatorio: 'Full name is required',
+      errTelefoneObrigatorio: 'Phone / WhatsApp is required',
+      errTelefoneInvalido: 'Enter a phone number with a valid area code',
+      errEmailObrigatorio: 'Email is required',
+      errEmailInvalido: 'Enter a valid email address',
+      errSenhaObrigatoria: 'Password is required',
+      errSenhasDiferentes: "Passwords don't match",
+      errSenhaRequisitos:
+        'Password must be at least 8 characters long and include an uppercase letter, a lowercase letter, and a number.',
+      errEmpresaObrigatoria: 'Company / network name is required',
+      errCargoObrigatorio: 'Role is required',
+      errEmailJaCadastrado:
+        'This email is already registered. Sign in or use a different email address.',
+      errEmailEmUso: 'This email is already in use. Go to the sign-in screen or try another email.',
+      errFalhaCriarConta: 'Failed to create account. Check the details and try again.',
     },
     modulos: {
       agendaMeuDia: 'Agenda & My Day',

@@ -1,4 +1,5 @@
 import pb from '@/lib/pocketbase/client'
+import { MODULO_PADRAO } from '@/lib/modulos'
 
 // Tipos e limites de plano do modelo "Espaço + Créditos" (Pix manual — Opção B).
 
@@ -44,6 +45,7 @@ export const LIMITE_INICIAL: Omit<PlanoLimites, 'id' | 'cliente'> = {
   max_registros: 50,
   max_fotos: 200,
   pacote: 'base',
+  modulos_escolhidos: [MODULO_PADRAO],
 }
 
 /** Pacotes do modelo "Espaço + Créditos" — Base R$197, Gestão R$397, Corporativo R$697. */

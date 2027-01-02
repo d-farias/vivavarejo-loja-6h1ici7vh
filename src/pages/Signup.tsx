@@ -137,24 +137,24 @@ export default function Signup() {
 
   const validatePasso1 = () => {
     const errors: Record<string, string> = {}
-    if (!name.trim()) errors.name = 'O nome completo é obrigatório'
+    if (!name.trim()) errors.name = t.signup.errNomeObrigatorio
     if (!telefone.trim()) {
-      errors.telefone = 'O telefone / WhatsApp é obrigatório'
+      errors.telefone = t.signup.errTelefoneObrigatorio
     } else if (telefone.replace(/\D/g, '').length < 10) {
-      errors.telefone = 'Informe um telefone com DDD válido'
+      errors.telefone = t.signup.errTelefoneInvalido
     }
     if (!email.trim()) {
-      errors.email = 'O e-mail é obrigatório'
+      errors.email = t.signup.errEmailObrigatorio
     } else if (!/\S+@\S+.\S+/.test(email)) {
-      errors.email = 'Informe um e-mail válido'
+      errors.email = t.signup.errEmailInvalido
     }
     if (!password) {
-      errors.password = 'A senha é obrigatória'
+      errors.password = t.signup.errSenhaObrigatoria
     } else {
       const strength = evaluatePasswordStrength(password)
-      if (!strength.isValid) errors.password = MSG_SENHA_REQUISITOS
+      if (!strength.isValid) errors.password = t.signup.errSenhaRequisitos
     }
-    if (password !== confirmPassword) errors.confirmPassword = 'As senhas não coincidem'
+    if (password !== confirmPassword) errors.confirmPassword = t.signup.errSenhasDiferentes
     setFieldErrors(errors)
     return Object.keys(errors).length === 0
   }
@@ -162,10 +162,10 @@ export default function Signup() {
   const validatePasso2 = () => {
     const errors: Record<string, string> = {}
     if (selectedPerfil === 'cnpj' && !empresa.trim()) {
-      errors.empresa = 'O nome da empresa / rede é obrigatório'
+      errors.empresa = t.signup.errEmpresaObrigatoria
     }
     if (selectedPerfil === 'cpf' && !cargo.trim()) {
-      errors.cargo = 'O cargo é obrigatório'
+      errors.cargo = t.signup.errCargoObrigatorio
     }
     setFieldErrors(errors)
     return Object.keys(errors).length === 0
@@ -227,7 +227,7 @@ export default function Signup() {
             emailMsg.toLowerCase().includes('already') ||
             emailMsg.toLowerCase().includes('exist')
           ) {
-            errors.email = 'Este e-mail já está cadastrado. Faça login ou use outro e-mail.'
+            errors.email = t.signup.errEmailJaCadastrado
           } else {
             errors.email = emailMsg
           }
@@ -250,10 +250,9 @@ export default function Signup() {
           rawMsg.toLowerCase().includes('unique') ||
           rawMsg.toLowerCase().includes('email')
         ) {
-          errors.general =
-            'Este e-mail já está em uso. Acesse a tela de login ou tente outro e-mail.'
+          errors.general = t.signup.errEmailEmUso
         } else {
-          errors.general = rawMsg || 'Falha ao criar conta. Verifique os dados e tente novamente.'
+          errors.general = rawMsg || t.signup.errFalhaCriarConta
         }
       }
 

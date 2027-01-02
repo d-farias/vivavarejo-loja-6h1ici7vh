@@ -128,7 +128,7 @@ export default function EditarPacoteAdminModal({
         <DialogHeader>
           <DialogTitle>{t.common.editarPacoteTitulo}</DialogTitle>
           <DialogDescription>
-            {t.admin.editarPacoteClienteDesc.replace('{cliente}', clienteNome)}
+            {t.common.editarPacoteClienteDesc.replace('{cliente}', clienteNome)}
           </DialogDescription>
         </DialogHeader>
 
