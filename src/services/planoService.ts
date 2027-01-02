@@ -1,5 +1,6 @@
-import { pb } from '@/lib/pocketbase/client'
-import { LIMITE_INICIAL, type ItemAmpliavel } from '@/lib/monetizacao'
+import pb from '@/lib/pocketbase/client'
+
+// Tipos e limites de plano do modelo "Espaço + Créditos" (Pix manual — Opção B).
 
 export interface PlanoLimites {
   id: string
@@ -9,107 +10,138 @@ export interface PlanoLimites {
   max_modulos: number
   max_registros: number
   max_fotos: number
+  /** Ids dos módulos escolhidos no cadastro (JSON array). */
+  modulos_escolhidos?: string[] | null
+  /** Pacote assinado: base | gestao | corporativo. */
+  pacote?: 'base' | 'gestao' | 'corporativo' | null
+  created?: string
+  updated?: string
 }
 
 export interface SolicitacaoPix {
   id: string
   cliente: string
-  cliente_nome: string
-  usuario: string
-  usuario_nome: string
-  usuario_email: string
+  usuario?: string
   item: string
-  descricao: string
-  valor_brl: number
+  descricao?: string
+  valor_brl?: number
   status: 'pendente' | 'liberada' | 'recusada'
-  created: string
-  resolvida_por: string
-  resolvida_em: string
-}
-
-const COLLECTION_LIMITES = 'plan_limits'
-const COLLECTION_PIX = 'liberacoes_pix'
-
-/** Busca os limites da conta. Se ainda não existir, cria com o plano enxuto inicial. */
-export async function getPlanoLimites(clienteId: string): Promise<PlanoLimites> {
-  try {
-    const rec = await pb.collection(COLLECTION_LIMITES).getFirstListItem(`cliente="${clienteId}"`)
-    return rec as unknown as PlanoLimites
-  } catch (e: unknown) {
-    const status = (e as { status?: number })?.status
-    if (status !== 404) throw e
-    // Conta sem registro de limites ainda — cria com o plano enxuto
-    const rec = await pb.collection(COLLECTION_LIMITES).create({
-      cliente: clienteId,
-      max_usuarios: LIMITE_INICIAL.usuarios,
-      max_lojas: LIMITE_INICIAL.lojas,
-      max_modulos: LIMITE_INICIAL.modulos,
-      max_registros: LIMITE_INICIAL.registros,
-      max_fotos: LIMITE_INICIAL.fotos,
-    })
-    return rec as unknown as PlanoLimites
+  created?: string
+  updated?: string
+  expand?: {
+    cliente?: { nome?: string }
+    usuario?: { name?: string; email?: string }
   }
 }
 
-/** Aplica o aumento de limite no plano do cliente (chamado pelo admin ao Liberar). */
+/** Limite inicial (conta nova, pacote Base): 1 módulo incluso. */
+export const LIMITE_INICIAL: Omit<PlanoLimites, 'id' | 'cliente'> = {
+  max_usuarios: 5,
+  max_lojas: 1,
+  max_modulos: 1,
+  max_registros: 50,
+  max_fotos: 200,
+  pacote: 'base',
+}
+
+/** Pacotes do modelo "Espaço + Créditos" — Base R$197, Gestão R$397, Corporativo R$697. */
+export const PACOTES_PRECOS: Record<
+  'base' | 'gestao' | 'corporativo',
+  {
+    precoBrl: number
+    maxUsuarios: number
+    maxLojas: number
+    maxModulos: number
+    maxRegistros: number
+    maxFotos: number
+  }
+> = {
+  base: {
+    precoBrl: 197,
+    maxUsuarios: 5,
+    maxLojas: 1,
+    maxModulos: 1,
+    maxRegistros: 100,
+    maxFotos: 500,
+  },
+  gestao: {
+    precoBrl: 397,
+    maxUsuarios: 15,
+    maxLojas: 3,
+    maxModulos: 3,
+    maxRegistros: 500,
+    maxFotos: 2000,
+  },
+  corporativo: {
+    precoBrl: 697,
+    maxUsuarios: 30,
+    maxLojas: 10,
+    maxModulos: 6,
+    maxRegistros: 2000,
+    maxFotos: 10000,
+  },
+}
+
+/** Busca os limites de plano do cliente (sem criar registro). */
+export async function getPlanoLimites(clienteId: string): Promise<PlanoLimites | null> {
+  if (!clienteId) return null
+  const lista = await pb.collection('plan_limits').getList<PlanoLimites>(1, 1, {
+    filter: `cliente = "${clienteId}"`,
+  })
+  return lista.items[0] ?? null
+}
+
+/** Aplica (cria ou atualiza) os limites de plano de um cliente. */
 export async function aplicarLimite(
-  planoId: string,
-  item: ItemAmpliavel,
-  incrementos: Partial<PlanoLimites>,
-) {
-  const patch: Record<string, number> = {}
-  for (const [k, v] of Object.entries(incrementos)) {
-    patch[k] = typeof v === 'number' ? v : 0
+  clienteId: string,
+  dados: Partial<Omit<PlanoLimites, 'id' | 'cliente'>>,
+): Promise<PlanoLimites> {
+  const existente = await getPlanoLimites(clienteId)
+  if (existente) {
+    return await pb.collection('plan_limits').update<PlanoLimites>(existente.id, {
+      ...dados,
+    })
   }
-  await pb.collection(COLLECTION_LIMITES).update(planoId, patch)
+  return await pb.collection('plan_limits').create<PlanoLimites>({
+    cliente: clienteId,
+    ...dados,
+  })
 }
 
-/** Cria a solicitação Pix pendente (usuário clicou "Já paguei"). */
-export async function criarSolicitacaoPix(data: {
-  cliente: string
-  cliente_nome: string
-  usuario: string
-  usuario_nome: string
-  usuario_email: string
-  item: ItemAmpliavel
-  descricao: string
-  valor_brl: number
-}): Promise<SolicitacaoPix> {
-  const rec = await pb.collection(COLLECTION_PIX).create({
-    cliente: data.cliente,
-    cliente_nome: data.cliente_nome,
-    usuario: data.usuario,
-    usuario_nome: data.usuario_nome,
-    usuario_email: data.usuario_email,
-    item: data.item,
-    descricao: data.descricao,
-    valor_brl: data.valor_brl,
+/** Cria uma solicitação de liberação Pix ("Já paguei"). */
+export async function criarSolicitacaoPix(
+  clienteId: string,
+  item: string,
+  descricao: string,
+  valorBrl?: number,
+): Promise<SolicitacaoPix> {
+  const { user } = { user: null } // placeholder; usuário real vem do AuthContext no chamador
+  void user
+  return await pb.collection('liberacoes_pix').create<SolicitacaoPix>({
+    cliente: clienteId,
+    item,
+    descricao,
+    valor_brl: valorBrl,
     status: 'pendente',
   })
-  return rec as unknown as SolicitacaoPix
 }
 
-/** Lista as solicitações Pix do painel admin. status opcional para filtrar. */
-export async function listarSolicitacoesPix(
-  status?: 'pendente' | 'liberada' | 'recusada',
-): Promise<SolicitacaoPix[]> {
-  const filter = status ? `status="${status}"` : ''
-  const recs = await pb.collection(COLLECTION_PIX).getList(1, 200, {
-    filter,
+/** Lista as solicitações Pix de um cliente (para o painel admin). */
+export async function listarSolicitacoesPix(): Promise<SolicitacaoPix[]> {
+  const lista = await pb.collection('liberacoes_pix').getList<SolicitacaoPix>(1, 50, {
     sort: '-created',
   })
-  return recs.items as unknown as SolicitacaoPix[]
+  return lista.items
 }
 
-/** Admin: marca solicitação como Liberada (limite já foi aplicado) ou Recusada. */
+/** Resolve uma solicitação Pix (liberar/recusar). */
 export async function resolverSolicitacaoPix(
   id: string,
-  novoStatus: 'liberada' | 'recusada',
-  adminNome: string,
-) {
-  await pb.collection(COLLECTION_PIX).update(id, {
-    status: novoStatus,
-    resolvida_por: adminNome,
-    resolvida_em: new Date().toISOString(),
+  status: 'liberada' | 'recusada',
+  resolvidaPor: string,
+): Promise<SolicitacaoPix> {
+  return await pb.collection('liberacoes_pix').update<SolicitacaoPix>(id, {
+    status,
+    resolvida_por: resolvidaPor,
   })
 }

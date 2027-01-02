@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T23:51:10.075Z",
+  "generatedAt": "2027-01-02T00:23:57.966Z",
   "collections": [
     {
       "name": "users",
@@ -4031,6 +4031,18 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "pacote",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "modulos_escolhidos",
+          "type": "json",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": ["CREATE UNIQUE INDEX idx_plan_limits_cliente ON plan_limits (cliente)"]

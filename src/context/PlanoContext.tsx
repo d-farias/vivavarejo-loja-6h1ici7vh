@@ -8,7 +8,13 @@ import {
   type ReactNode,
 } from 'react'
 import { useAuth } from '@/context/AuthContext'
-import { getPlanoLimites, type PlanoLimites, type SolicitacaoPix } from '@/services/planoService'
+import {
+  getPlanoLimites,
+  PACOTES_PRECOS,
+  type PlanoLimites,
+  type SolicitacaoPix,
+} from '@/services/planoService'
+import { MODULO_PADRAO, modulosEfetivos, type ModuloId } from '@/lib/modulos'
 import { pb } from '@/lib/pocketbase/client'
 import { LIMITE_INICIAL, type ItemAmpliavel } from '@/lib/monetizacao'
 
@@ -23,8 +29,16 @@ export interface UsoPlano {
 interface PlanoContextType {
   limites: PlanoLimites | null
   uso: UsoPlano | null
+  /** Pacote assinado pela conta (padrão: base). */
+  pacote: 'base' | 'gestao' | 'corporativo'
+  /** Máximo de módulos que a conta pode ter ativos (1 / 3 / todos). */
+  maxModulos: number
+  /** Módulos efetivamente ativos (escolhidos no cadastro ou o padrão). */
+  modulosAtivos: ModuloId[]
   /** true quando o limite do item está estourado para a conta */
   estaNoLimite: (item: ItemAmpliavel) => boolean
+  /** Salva a escolha de módulos da conta (usado pelo cadastro e por Meu Plano). */
+  salvarModulos: (modulos: ModuloId[]) => Promise<void>
   recarregar: () => Promise<void>
 }
 
@@ -38,6 +52,34 @@ export function PlanoProvider({ children }: { children: ReactNode }) {
   const [uso, setUso] = useState<UsoPlano>(zero)
 
   const clienteId = user?.cliente as string | undefined
+
+  const pacote = limites?.pacote ?? 'base'
+  const maxModulos =
+    limites?.pacote === 'corporativo' ? 6 : (limites?.max_modulos ?? PACOTES_PRECOS.base.maxModulos)
+  const modulosAtivos = useMemo(
+    () => modulosEfetivos(limites?.modulos_escolhidos),
+    [limites?.modulos_escolhidos],
+  )
+
+  const salvarModulos = useCallback(
+    async (mods: ModuloId[]) => {
+      if (!clienteId) throw new Error('sem cliente')
+      const existente = await getPlanoLimites(clienteId)
+      if (existente) {
+        await pb
+          .collection('plan_limits')
+          .update(existente.id, { modulos_escolhidos: mods.length > 0 ? mods : [MODULO_PADRAO] })
+      } else {
+        await pb.collection('plan_limits').create({
+          cliente: clienteId,
+          ...LIMITE_INICIAL,
+          modulos_escolhidos: mods.length > 0 ? mods : [MODULO_PADRAO],
+        })
+      }
+      await recarregar()
+    },
+    [clienteId],
+  )
 
   const recarregar = useCallback(async () => {
     if (!clienteId) return
@@ -104,8 +146,17 @@ export function PlanoProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo(
-    () => ({ limites, uso, estaNoLimite, recarregar }),
-    [limites, uso, estaNoLimite, recarregar],
+    () => ({
+      limites,
+      uso,
+      pacote,
+      maxModulos,
+      modulosAtivos,
+      estaNoLimite,
+      salvarModulos,
+      recarregar,
+    }),
+    [limites, uso, pacote, maxModulos, modulosAtivos, estaNoLimite, salvarModulos, recarregar],
   )
 
   return <PlanoContext.Provider value={value}>{children}</PlanoContext.Provider>

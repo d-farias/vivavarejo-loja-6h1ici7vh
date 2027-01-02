@@ -19,6 +19,9 @@ import {
   Briefcase,
   FileText,
   ChevronRight,
+  ChevronLeft,
+  LayoutGrid,
+  Check,
 } from 'lucide-react'
 import { VAREJO_SEGMENTOS } from '@/components/EnquadramentoClienteCard'
 import {
@@ -28,6 +31,7 @@ import {
 } from '@/components/PasswordStrengthMeter'
 import { formatPhoneBR } from '@/lib/phone-utils'
 import { useI18n } from '@/lib/i18n/context'
+import { MODULOS_DISPONIVEIS, type ModuloId } from '@/lib/modulos'
 
 /**
  * Utilitário de máscara de CNPJ brasileira (XX.XXX.XXX/XXXX-XX)
@@ -70,7 +74,7 @@ export default function Signup() {
         ? 'cnpj'
         : null
 
-  const [step, setStep] = useState<1 | 2>(initialSelectedPerfil ? 2 : 1)
+  const [step, setStep] = useState<1 | 2 | 3>(initialSelectedPerfil ? 2 : 1)
   const [selectedPerfil, setSelectedPerfil] = useState<'cpf' | 'cnpj' | null>(initialSelectedPerfil)
 
   // ==================== CAMPOS COMUNS E PF ====================
@@ -99,18 +103,14 @@ export default function Signup() {
     'rotativo' | 'anual' | 'sem_controle' | ''
   >('')
 
-  const [loading, setLoading] = useState(false)
-  const [fieldErrors, setFieldErrors] = useState<{
-    name?: string
-    telefone?: string
-    cargo?: string
-    empresa?: string
-    cnpj?: string
-    email?: string
-    password?: string
-    confirmPassword?: string
-    general?: string
-  }>({})
+  // ==================== MÓDULOS (PASSO 3) ====================
+  // Pacote padrão: Base (R$197) — 1 módulo incluso. Clientes que escolhem
+  // Gestão / Corporativo direto no cadastro podem marcar mais.
+  const [pacote, setPacote] = useState<'base' | 'gestao' | 'corporativo'>('base')
+  const [modulosSelecionados, setModulosSelecionados] = useState<ModuloId[]>(['agenda'])
+  const [erroModulos, setErroModulos] = useState('')
+
+  const MAX_MODULOS = { base: 1, gestao: 3, corporativo: 6 } as const
 
   // Manipulador para escolher perfil no Passo 1 e avançar para o Passo 2
   const handleSelectPerfil = (perfil: 'cpf' | 'cnpj') => {
@@ -125,60 +125,37 @@ export default function Signup() {
     setStep(1)
   }
 
-  const validate = () => {
-    const errors: typeof fieldErrors = {}
-
-    if (!name.trim()) {
-      errors.name = 'O nome completo é obrigatório'
-    }
-
-    if (!telefone.trim()) {
-      errors.telefone = 'O telefone / WhatsApp é obrigatório'
-    } else {
-      const digits = telefone.replace(/\D/g, '')
-      if (digits.length < 10) {
-        errors.telefone = 'Informe um telefone com DDD válido'
+  // Passo 3: alternar um módulo na seleção
+  const toggleModulo = (id: ModuloId) => {
+    setErroModulos('')
+    setModulosSelecionados((prev) => {
+      if (prev.includes(id)) {
+        // Não deixa ficar sem nenhum módulo
+        if (prev.length === 1) return prev
+        return prev.filter((m) => m !== id)
       }
-    }
-
-    if (selectedPerfil === 'cpf') {
-      if (!cargo.trim()) {
-        errors.cargo = 'O cargo é obrigatório'
+      const max = MAX_MODULOS[pacote]
+      if (prev.length >= max) {
+        // Já está no limite do pacote: substitui nada, apenas mantém
+        return prev
       }
-    }
+      return [...prev, id]
+    })
+  }
 
-    if (selectedPerfil === 'cnpj') {
-      if (!empresa.trim()) {
-        errors.empresa = 'O nome da empresa / rede é obrigatório'
-      }
-    }
-
-    if (!email.trim()) {
-      errors.email = 'O e-mail é obrigatório'
-    } else if (!/\S+@\S+\.\S+/.test(email)) {
-      errors.email = 'Informe um e-mail válido'
-    }
-
-    if (!password) {
-      errors.password = 'A senha é obrigatória'
-    } else {
-      const strength = evaluatePasswordStrength(password)
-      if (!strength.isValid) {
-        errors.password = MSG_SENHA_REQUISITOS
-      }
-    }
-
-    if (password !== confirmPassword) {
-      errors.confirmPassword = 'As senhas não coincidem'
-    }
-
-    setFieldErrors(errors)
-    return Object.keys(errors).length === 0
+  const irParaPasso3 = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!validate()) return
+    setErroModulos('')
+    setStep(3)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!validate()) return
+    if (modulosSelecionados.length === 0) {
+      setErroModulos(t.signup.step3ErroMinimo)
+      return
+    }
 
     setLoading(true)
     setFieldErrors({})
@@ -212,6 +189,8 @@ export default function Signup() {
           telefone: telefone.trim(),
           cargo: isCPF ? cargo.trim() : undefined,
           cnpj: isCPF ? undefined : cnpj.trim(),
+          pacote,
+          modulos: modulosSelecionados,
         },
       )
 
@@ -272,19 +251,72 @@ export default function Signup() {
     }
   }
 
+  const validate = () => {
+    const errors: typeof fieldErrors = {}
+
+    if (!name.trim()) {
+      errors.name = 'O nome completo é obrigatório'
+    }
+
+    if (!telefone.trim()) {
+      errors.telefone = 'O telefone / WhatsApp é obrigatório'
+    } else {
+      const digits = telefone.replace(/\D/g, '')
+      if (digits.length < 10) {
+        errors.telefone = 'Informe um telefone com DDD válido'
+      }
+    }
+
+    if (selectedPerfil === 'cpf') {
+      if (!cargo.trim()) {
+        errors.cargo = 'O cargo é obrigatório'
+      }
+    }
+
+    if (selectedPerfil === 'cnpj') {
+      if (!empresa.trim()) {
+        errors.empresa = 'O nome da empresa / rede é obrigatório'
+      }
+    }
+
+    if (!email.trim()) {
+      errors.email = 'O e-mail é obrigatório'
+    } else if (!/\S+@\S+.\S+/.test(email)) {
+      errors.email = 'Informe um e-mail válido'
+    }
+
+    if (!password) {
+      errors.password = 'A senha é obrigatória'
+    } else {
+      const strength = evaluatePasswordStrength(password)
+      if (!strength.isValid) {
+        errors.password = MSG_SENHA_REQUISITOS
+      }
+    }
+
+    if (password !== confirmPassword) {
+      errors.confirmPassword = 'As senhas não coincidem'
+    }
+
+    setFieldErrors(errors)
+    return Object.keys(errors).length === 0
+  }
+
+  const fieldErrorsLocal = fieldErrors
+
   return (
-    <div className="min-h-[calc(100vh-140px)] flex items-center justify-center py-10 px-4 bg-[#F7F7F5]">
+    <div className="min-h-[calc(100dvh-140px)] flex items-center justify-center py-10 px-4 bg-[#F7F7F5]">
       <div className="w-full max-w-lg bg-white border border-[#E5E7EB] rounded-2xl p-6 sm:p-8 shadow-sm">
         {/* Header com navegação */}
         <div className="flex items-center justify-between mb-4">
-          {step === 2 ? (
+          {step !== 1 ? (
             <button
               type="button"
-              onClick={handleBackToStep1}
+              onClick={step === 3 ? () => setStep(2) : handleBackToStep1}
               className="inline-flex items-center gap-1.5 text-xs text-[#4B5563] hover:text-[#0F766E] font-medium transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{t.signup.backToStep1}</span>
+              <span>{step === 3 ? t.signup.step3BtnVoltar : t.signup.backToStep1}</span>
             </button>
           ) : (
             <Link
@@ -320,6 +352,14 @@ export default function Signup() {
           >
             {t.signup.step2Badge}
           </span>
+          <span className="text-[#D1D5DB]">→</span>
+          <span
+            className={`px-2.5 py-0.5 rounded-full ${
+              step === 3 ? 'bg-[#0F766E] text-white' : 'bg-gray-100 text-[#9CA3AF]'
+            }`}
+          >
+            {t.signup.step3Badge}
+          </span>
         </div>
 
         {/* Cabeçalho do Card */}
@@ -330,38 +370,43 @@ export default function Signup() {
           <h1 className="text-xl sm:text-2xl font-bold text-[#1F2937]">
             {step === 1
               ? t.signup.step1Title
-              : selectedPerfil === 'cpf'
-                ? t.signup.step2CpfTitle
-                : t.signup.step2CnpjTitle}
+              : step === 2
+                ? selectedPerfil === 'cpf'
+                  ? t.signup.step2CpfTitle
+                  : t.signup.step2CnpjTitle
+                : t.signup.step3Title}
           </h1>
           <p className="text-xs sm:text-sm text-[#4B5563] mt-1 max-w-sm">
             {step === 1
               ? t.signup.step1Desc
-              : selectedPerfil === 'cpf'
-                ? t.signup.step2CpfDesc
-                : t.signup.step2CnpjDesc}
+              : step === 2
+                ? selectedPerfil === 'cpf'
+                  ? t.signup.step2CpfDesc
+                  : t.signup.step2CnpjDesc
+                : t.signup.step3Desc}
           </p>
         </div>
 
         {/* Aviso de modelo demonstrativo configurável (exigido para ambos os perfis) */}
-        <div className="mb-5 p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-950 flex items-start gap-2">
-          <Info className="w-4 h-4 shrink-0 text-amber-700 mt-0.5" />
-          <p className="leading-relaxed text-[11px]">
-            <strong>{t.signup.demoAlertTitle}</strong> {t.signup.demoAlertDesc}
-          </p>
-        </div>
+        {step !== 3 && (
+          <div className="mb-5 p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-950 flex items-start gap-2">
+            <Info className="w-4 h-4 shrink-0 text-amber-700 mt-0.5" />
+            <p className="leading-relaxed text-[11px]">
+              <strong>{t.signup.demoAlertTitle}</strong> {t.signup.demoAlertDesc}
+            </p>
+          </div>
+        )}
 
         {/* General Error Banner */}
-        {fieldErrors.general && (
+        {fieldErrorsLocal.general && (
           <div className="mb-5 p-3 rounded bg-red-50 border border-red-200 text-[#B91C1C] text-xs flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{fieldErrors.general}</span>
+            <span>{fieldErrorsLocal.general}</span>
           </div>
         )}
 
         {/* ========================================================= */}
         {/* PASSO 1: APENAS OS 2 CARDS DE ESCOLHA (CNPJ OU CPF)       */}
-        {/* Não há formulário visível nesta primeira tela             */}
         {/* ========================================================= */}
         {step === 1 && (
           <div className="space-y-4">
@@ -424,11 +469,10 @@ export default function Signup() {
         )}
 
         {/* ========================================================= */}
-        {/* PASSO 2: FORMULÁRIOS CONFORME A OPÇÃO ESCOLHIDA          */}
-        {/* Substitui os cards e não é renderizado abaixo deles       */}
+        {/* PASSO 2: FORMULÁRIOS CONFORME A OPÇÃO ESCOLHIDA           */}
         {/* ========================================================= */}
         {step === 2 && (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={irParaPasso3} className="space-y-4">
             {/* Banner com perfil ativo e botão rápido de troca */}
             <div className="p-3 rounded-xl bg-teal-50/80 border border-teal-200 text-xs flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -450,8 +494,6 @@ export default function Signup() {
 
             {/* ----------------------------------------------------- */}
             {/* FORMULÁRIO CPF (PROFISSIONAL) — ENXUTO                */}
-            {/* Campos: Nome, Telefone, Cargo, Empresa (opcional),    */}
-            {/* Email, Senha, Confirmar senha                         */}
             {/* ----------------------------------------------------- */}
             {selectedPerfil === 'cpf' && (
               <>
@@ -467,6 +509,7 @@ export default function Signup() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Ex: Carlos Santos"
+                      autoComplete="name"
                       className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
                         fieldErrors.name
                           ? 'border-rose-500 focus:ring-rose-500/30'
@@ -492,6 +535,7 @@ export default function Signup() {
                       value={telefone}
                       onChange={(e) => setTelefone(formatPhoneBR(e.target.value))}
                       placeholder="(00) 90000-0000"
+                      autoComplete="tel"
                       className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
                         fieldErrors.telefone
                           ? 'border-rose-500 focus:ring-rose-500/30'
@@ -519,6 +563,7 @@ export default function Signup() {
                       value={cargo}
                       onChange={(e) => setCargo(e.target.value)}
                       placeholder="Ex: Gerente de Loja, Encarregado, Líder Operacional..."
+                      autoComplete="organization-title"
                       className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
                         fieldErrors.cargo
                           ? 'border-rose-500 focus:ring-rose-500/30'
@@ -549,6 +594,7 @@ export default function Signup() {
                       value={empresa}
                       onChange={(e) => setEmpresa(e.target.value)}
                       placeholder="Ex: Supermercados Estrela (opcional)"
+                      autoComplete="organization"
                       className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#E5E7EB] focus:border-[#0F766E] rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF]"
                       disabled={loading}
                     />
@@ -560,9 +606,6 @@ export default function Signup() {
 
             {/* ----------------------------------------------------- */}
             {/* FORMULÁRIO CNPJ (REDE/EMPRESA) — AMPLIADO             */}
-            {/* Campos: Nome do responsável, CNPJ, Nome da empresa,   */}
-            {/* Telefone, Segmento, Diagnóstico/Maiores gargalos,     */}
-            {/* Informações do negócio, Inventário, Email, Senha      */}
             {/* ----------------------------------------------------- */}
             {selectedPerfil === 'cnpj' && (
               <>
@@ -578,6 +621,7 @@ export default function Signup() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Ex: Maria Fernandes"
+                      autoComplete="name"
                       className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
                         fieldErrors.name
                           ? 'border-rose-500 focus:ring-rose-500/30'
@@ -603,6 +647,7 @@ export default function Signup() {
                       value={empresa}
                       onChange={(e) => setEmpresa(e.target.value)}
                       placeholder="Ex: Supermercados Alvorada Ltda"
+                      autoComplete="organization"
                       className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
                         fieldErrors.empresa
                           ? 'border-rose-500 focus:ring-rose-500/30'
@@ -634,6 +679,7 @@ export default function Signup() {
                         value={cnpj}
                         onChange={(e) => setCnpj(formatCNPJ(e.target.value))}
                         placeholder="00.000.000/0000-00"
+                        autoComplete="off"
                         className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#E5E7EB] focus:border-[#0F766E] rounded-xl outline-none focus:ring-2 focus:ring-[#0F766E]/20 text-[#1F2937] placeholder:text-[#9CA3AF]"
                         disabled={loading}
                       />
@@ -651,6 +697,7 @@ export default function Signup() {
                         value={telefone}
                         onChange={(e) => setTelefone(formatPhoneBR(e.target.value))}
                         placeholder="(00) 90000-0000"
+                        autoComplete="tel"
                         className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
                           fieldErrors.telefone
                             ? 'border-rose-500 focus:ring-rose-500/30'
@@ -710,7 +757,7 @@ export default function Signup() {
                   )}
                 </div>
 
-                {/* Diagnóstico Operacional: Maiores gargalos/problemas, Informações e Inventário */}
+                {/* Diagnóstico Operacional */}
                 <div className="pt-2 border-t border-[#E5E7EB] space-y-3.5">
                   <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F766E]">
                     <HelpCircle className="w-3.5 h-3.5" />
@@ -783,7 +830,6 @@ export default function Signup() {
 
             {/* ----------------------------------------------------- */}
             {/* CREDENCIAIS DE ACESSO (COMUNS A AMBOS OS PERFIS)      */}
-            {/* E-mail, Senha e Confirmação de Senha                  */}
             {/* ----------------------------------------------------- */}
             <div className="pt-2 border-t border-[#E5E7EB] space-y-3.5">
               {/* E-mail */}
@@ -798,6 +844,7 @@ export default function Signup() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="seu@email.com"
+                    autoComplete="email"
                     className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
                       fieldErrors.email
                         ? 'border-rose-500 focus:ring-rose-500/30'
@@ -826,6 +873,7 @@ export default function Signup() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
+                    autoComplete="new-password"
                     className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
                       fieldErrors.password
                         ? 'border-rose-500 focus:ring-rose-500/30'
@@ -854,6 +902,7 @@ export default function Signup() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••"
+                    autoComplete="new-password"
                     className={`w-full pl-9 pr-3 py-2 text-sm bg-white border ${
                       fieldErrors.confirmPassword
                         ? 'border-rose-500 focus:ring-rose-500/30'
@@ -878,6 +927,129 @@ export default function Signup() {
                 disabled={loading}
                 className="w-full sm:w-1/3 py-2.5 px-4 bg-white hover:bg-gray-50 border border-[#E5E7EB] text-[#374151] font-semibold text-sm rounded-xl transition-all cursor-pointer flex items-center justify-center"
               >
+                {t.common.back}
+              </button>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full sm:w-2/3 py-2.5 px-4 bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold text-sm rounded-xl shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
+              >
+                {t.signup.step3BtnContinuar}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* ========================================================= */}
+        {/* PASSO 3: ESCOLHA DE MÓDULOS                               */}
+        {/* ========================================================= */}
+        {step === 3 && (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Seletor de pacote (define quantos módulos são inclusos) */}
+            <fieldset className="p-3 bg-[#F7F7F5] rounded-xl border border-[#E5E7EB]">
+              <legend className="text-[11px] font-semibold uppercase tracking-wider text-[#374151] px-1">
+                {t.common.meuPlanoTitulo}
+              </legend>
+              <div className="grid grid-cols-3 gap-2">
+                {(['base', 'gestao', 'corporativo'] as const).map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => {
+                      setPacote(p)
+                      // Ao reduzir o pacote, corta a seleção ao máximo do novo pacote
+                      setModulosSelecionados((prev) => prev.slice(0, MAX_MODULOS[p]))
+                      setErroModulos('')
+                    }}
+                    aria-pressed={pacote === p}
+                    className={`py-2 px-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                      pacote === p
+                        ? 'bg-[#0F766E] text-white border-[#0F766E]'
+                        : 'bg-white text-[#374151] border-[#E5E7EB] hover:border-[#0F766E]'
+                    }`}
+                  >
+                    {p === 'base'
+                      ? t.common.planoBase
+                      : p === 'gestao'
+                        ? t.common.planoGestao
+                        : t.common.planoCorporativo}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[11px] text-[#6B7280] mt-2 leading-relaxed">
+                {pacote === 'corporativo'
+                  ? t.signup.step3ModulosIlimitado.replace(
+                      '{selecionados}',
+                      String(modulosSelecionados.length),
+                    )
+                  : t.signup.step3ModulosRestantes
+                      .replace('{livres}', String(MAX_MODULOS[pacote]))
+                      .replace('{selecionados}', String(modulosSelecionados.length))
+                      .replace('{max}', String(MAX_MODULOS[pacote]))}
+              </p>
+            </fieldset>
+
+            {/* Lista de módulos */}
+            <div className="space-y-2" role="group" aria-label={t.signup.step3Title}>
+              {MODULOS_DISPONIVEIS.map((m) => {
+                const ativo = modulosSelecionados.includes(m.id)
+                const cheio = !ativo && modulosSelecionados.length >= MAX_MODULOS[pacote]
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="checkbox"
+                    aria-checked={ativo}
+                    disabled={cheio}
+                    onClick={() => toggleModulo(m.id)}
+                    className={`w-full text-left p-3 rounded-xl border-2 transition-all flex items-start gap-3 cursor-pointer ${
+                      ativo
+                        ? 'border-[#0F766E] bg-teal-50/60'
+                        : cheio
+                          ? 'border-[#E5E7EB] bg-gray-50 opacity-60 cursor-not-allowed'
+                          : 'border-[#E5E7EB] bg-white hover:border-[#0F766E]'
+                    }`}
+                  >
+                    <span
+                      className={`w-5 h-5 rounded-md border-2 mt-0.5 shrink-0 flex items-center justify-center transition-colors ${
+                        ativo ? 'bg-[#0F766E] border-[#0F766E]' : 'bg-white border-[#CBD5E1]'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {ativo && <Check className="w-3.5 h-3.5 text-white" />}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-bold text-[#1F2937]">
+                        {t.modulos[m.chaveNome]}
+                      </span>
+                      <span className="block text-xs text-[#4B5563] mt-0.5 leading-relaxed">
+                        {t.modulos[m.chaveDesc]}
+                      </span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+
+            {erroModulos && <p className="text-[11px] text-rose-600 font-medium">{erroModulos}</p>}
+
+            {pacote !== 'corporativo' && modulosSelecionados.length >= MAX_MODULOS[pacote] && (
+              <div className="p-3 rounded-xl bg-teal-50/80 border border-teal-200 text-xs text-[#0F766E] flex items-start gap-2">
+                <LayoutGrid className="w-4 h-4 shrink-0 mt-0.5" />
+                <p className="leading-relaxed text-[11px]">{t.signup.step3ModuloExtraAviso}</p>
+              </div>
+            )}
+
+            {/* Ações do Formulário */}
+            <div className="pt-2 flex flex-col sm:flex-row gap-2">
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                disabled={loading}
+                className="w-full sm:w-1/3 py-2.5 px-4 bg-white hover:bg-gray-50 border border-[#E5E7EB] text-[#374151] font-semibold text-sm rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <ChevronLeft className="w-4 h-4" />
                 {t.common.back}
               </button>
 

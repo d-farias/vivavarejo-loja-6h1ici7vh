@@ -387,6 +387,33 @@ export const translations = {
       btnSubmitCpf: 'Finalizar Cadastro PF',
       btnSubmitCnpj: 'Finalizar Cadastro CNPJ',
       backToStep1: 'Voltar para escolha de perfil',
+      step3Badge: '3. Módulos',
+      step3Title: 'Escolha os módulos da sua conta',
+      step3Desc:
+        'Marque os módulos que sua operação vai usar agora. Você pode ampliar depois em Meu Plano.',
+      step3ModulosRestantes:
+        '{livres} módulo(s) incluso(s) no pacote • {selecionados} de {max} escolhido(s)',
+      step3ModulosIlimitado:
+        'Módulos ilimitados no pacote Corporativo • {selecionados} escolhido(s)',
+      step3ModuloExtraAviso:
+        'Você já escolheu todos os módulos do seu pacote. Para mais módulos, amplie em Meu Plano.',
+      step3ErroMinimo: 'Escolha ao menos 1 módulo para continuar.',
+      step3BtnVoltar: 'Voltar aos dados',
+      step3BtnContinuar: 'Continuar com os módulos escolhidos',
+    },
+    modulos: {
+      agendaMeuDia: 'Agenda & Meu Dia',
+      agendaMeuDiaDesc: 'Prioridades do turno, rotinas do dia e acompanhamento da operação.',
+      execucaoFoto: 'Execução com Foto',
+      execucaoFotoDesc: 'Padrões de execução com prova fotográfica e validação do líder.',
+      validades: 'Validades',
+      validadesDesc: 'Cronograma de auditoria de validades por setor, com alertas proativos.',
+      perdas: 'Perdas',
+      perdasDesc: 'Registro de perdas e inventário cíclico com análise de quebra.',
+      promotores: 'Promotores',
+      promotoresDesc: 'Visitas de promotores e merchandising com check-in, check-out e fotos.',
+      planosAcao: '5W2H',
+      planosAcaoDesc: 'Planos de ação 5W2H para transformar demandas em execução.',
     },
     meuDia: {
       title: 'Meu Dia',
@@ -944,6 +971,32 @@ export const translations = {
       btnSubmitCpf: 'Complete Professional Registration',
       btnSubmitCnpj: 'Complete Corporate Registration',
       backToStep1: 'Back to profile selection',
+      step3Badge: '3. Modules',
+      step3Title: 'Choose the modules for your account',
+      step3Desc:
+        'Select the modules your operation will use now. You can add more later in My Plan.',
+      step3ModulosRestantes:
+        '{livres} module(s) included in the plan • {selecionados} of {max} chosen',
+      step3ModulosIlimitado: 'Unlimited modules in the Corporate plan • {selecionados} chosen',
+      step3ModuloExtraAviso:
+        'You already chose all the modules in your plan. For more modules, expand in My Plan.',
+      step3ErroMinimo: 'Choose at least 1 module to continue.',
+      step3BtnVoltar: 'Back to details',
+      step3BtnContinuar: 'Continue with the chosen modules',
+    },
+    modulos: {
+      agendaMeuDia: 'Agenda & My Day',
+      agendaMeuDiaDesc: 'Shift priorities, daily routines and operation follow-up.',
+      execucaoFoto: 'Photo Execution',
+      execucaoFotoDesc: 'Execution standards with photo proof and manager validation.',
+      validades: 'Expiry Dates',
+      validadesDesc: 'Sector-by-sector expiry audit schedule with proactive alerts.',
+      perdas: 'Losses',
+      perdasDesc: 'Loss registration and cycle counts with shrink analysis.',
+      promotores: 'Merchandisers',
+      promotoresDesc: 'Merchandiser visits with check-in, check-out and photos.',
+      planosAcao: '5W2H',
+      planosAcaoDesc: '5W2H action plans to turn demands into execution.',
     },
     meuDia: {
       title: 'My Day',

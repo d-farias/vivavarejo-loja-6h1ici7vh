@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import pb from '@/lib/pocketbase/client'
 import type { User, ProfileType } from '@/types'
+import { aplicarLimite, PACOTES_PRECOS } from '@/services/planoService'
+import { MODULO_PADRAO, type ModuloId, type PacoteId } from '@/lib/modulos'
 
 export interface SignupExtraOptions {
   telefone?: string
@@ -13,6 +15,10 @@ export interface SignupExtraOptions {
   gargalos?: string
   inventarioSituacao?: string
   profileType?: ProfileType
+  /** Pacote escolhido no cadastro (padrão: base). */
+  pacote?: PacoteId
+  /** Módulos escolhidos no cadastro (ids de MODULOS_DISPONIVEIS). */
+  modulos?: ModuloId[]
 }
 
 export interface AuthContextType {
@@ -152,6 +158,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       telefone?: string
       cargo?: string
       cnpj?: string
+      pacote?: PacoteId
+      modulos?: ModuloId[]
     },
   ) => {
     // Determina profile_type: explícito ou derivado da escolha leiga (PJ = 'rede', PF = 'gerente')
@@ -186,6 +194,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Perfil técnico no banco: se for 'rede' cadastra como 'adm_rede' para ter acesso gerencial de rede;
     // se for 'gerente' cadastra como 'lider' para foco em operação de loja
     const perfilCargo = finalProfileType === 'rede' ? 'adm_rede' : 'lider'
+
+    // Aplica o pacote escolhido no cadastro (limites + módulos escolhidos).
+    // Silencioso: se falhar, a conta nasce com os limites padrão (PlanoContext faz fallback).
+    if (createdClienteId) {
+      try {
+        await aplicarLimite(createdClienteId, {
+          pacote: extraOptions?.pacote || 'base',
+          max_usuarios: PACOTES_PRECOS[extraOptions?.pacote || 'base'].maxUsuarios,
+          max_lojas: PACOTES_PRECOS[extraOptions?.pacote || 'base'].maxLojas,
+          max_modulos: PACOTES_PRECOS[extraOptions?.pacote || 'base'].maxModulos,
+          max_registros: PACOTES_PRECOS[extraOptions?.pacote || 'base'].maxRegistros,
+          max_fotos: PACOTES_PRECOS[extraOptions?.pacote || 'base'].maxFotos,
+          modulos_escolhidos:
+            extraOptions?.modulos && extraOptions.modulos.length > 0
+              ? extraOptions.modulos
+              : [MODULO_PADRAO],
+        })
+      } catch (e) {
+        console.warn('Erro ao aplicar pacote/módulos no onboarding:', e)
+      }
+    }
 
     await pb.collection('users').create({
       email: email.trim(),
