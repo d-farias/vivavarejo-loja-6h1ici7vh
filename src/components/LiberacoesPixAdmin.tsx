@@ -73,7 +73,7 @@ export default function LiberacoesPixAdmin() {
     try {
       if (novoStatus === 'liberada') {
         // 1. aplica o incremento no limite da conta; 2. marca como liberada
-        await aplicarLimite(s.cliente, s.item as ItemAmpliavel, {
+        await aplicarLimite(s.cliente, {
           [`max_${s.item as ItemAmpliavel}`]: INCREMENTO[s.item as ItemAmpliavel] ?? 1,
         })
         await recarregar()

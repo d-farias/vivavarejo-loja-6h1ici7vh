@@ -67,16 +67,7 @@ export default function AmpliarPlanoModal({ open, onClose, item }: AmpliarPlanoM
     if (!user?.cliente) return
     setEnviando(true)
     try {
-      await criarSolicitacaoPix({
-        cliente: user.cliente,
-        cliente_nome: (user as { cliente_nome?: string }).cliente_nome || '',
-        usuario: user.id,
-        usuario_nome: user.name || user.email,
-        usuario_email: user.email,
-        item,
-        descricao: TITULOS[item].pt,
-        valor_brl: brl,
-      })
+      await criarSolicitacaoPix(user.cliente, item, TITULOS[item].pt, brl)
       setSolicitado(true)
       toast({
         title: t.common.planoPixEnviado,
