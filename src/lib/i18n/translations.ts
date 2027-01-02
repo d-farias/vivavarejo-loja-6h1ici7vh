@@ -145,7 +145,6 @@ export const translations = {
       heroSubtitle: 'Do planejamento à execução.',
       heroParagraph:
         'Organize prioridades, transforme demandas em ações, defina responsáveis e acompanhe a execução em uma única plataforma.',
-      btnSeePlatform: 'CONHEÇA A PLATAFORMA',
       btnContinue: 'CONTINUAR',
       heroTargetAudience: 'Para empresas, equipes e operações de diferentes segmentos.',
       previewLiveBadge: 'Visão Real do App',
@@ -748,7 +747,6 @@ export const translations = {
       heroSubtitle: 'From planning to execution.',
       heroParagraph:
         'Organize priorities, turn demands into actions, define owners, and track execution in a single platform.',
-      btnSeePlatform: 'SEE THE PLATFORM',
       btnContinue: 'CONTINUE',
       heroTargetAudience: 'For companies, teams and operations across segments.',
       previewLiveBadge: 'Real App View',

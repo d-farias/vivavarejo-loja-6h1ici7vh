@@ -320,10 +320,10 @@ export default function BemVindo() {
                   <div className="space-y-4 pt-2">
                     <div className="flex items-center">
                       <Link
-                        to="/previa"
+                        to="/signup"
                         className="px-7 py-3 bg-[#1F2937] hover:bg-[#0F766E] text-[#F7F7F5] font-semibold text-sm rounded-full shadow-xs transition-colors inline-flex items-center justify-center gap-2 text-center"
                       >
-                        <span>{t.landing.btnSeePlatform}</span>
+                        <span>{t.landing.funnelBtnCreateAccount}</span>
                         <ArrowRight className="w-4 h-4" />
                       </Link>
                     </div>
@@ -783,13 +783,6 @@ export default function BemVindo() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                    <Link
-                      to="/previa"
-                      className="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-gray-50 border border-[#E5E7EB] hover:border-[#0F766E] text-[#1F2937] text-xs font-semibold rounded-full transition-colors inline-flex items-center justify-center gap-1.5"
-                    >
-                      <span>{t.landing.btnSeePlatform}</span>
-                    </Link>
-
                     <button
                       type="button"
                       onClick={handleContinue}
