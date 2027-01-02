@@ -22,6 +22,8 @@ export interface SolicitacaoPix {
   id: string
   cliente: string
   usuario?: string
+  usuario_nome?: string
+  usuario_email?: string
   item: string
   descricao?: string
   valor_brl?: number
@@ -114,11 +116,14 @@ export async function criarSolicitacaoPix(
   item: string,
   descricao: string,
   valorBrl?: number,
+  usuario?: { id: string; nome?: string; email?: string },
 ): Promise<SolicitacaoPix> {
-  const { user } = { user: null } // placeholder; usuário real vem do AuthContext no chamador
-  void user
   return await pb.collection('liberacoes_pix').create<SolicitacaoPix>({
     cliente: clienteId,
+    // Identificação do solicitante (relation + cópias denormalizadas para o painel admin)
+    ...(usuario?.id ? { usuario: usuario.id } : {}),
+    usuario_nome: usuario?.nome || usuario?.email || '',
+    usuario_email: usuario?.email || '',
     item,
     descricao,
     valor_brl: valorBrl,

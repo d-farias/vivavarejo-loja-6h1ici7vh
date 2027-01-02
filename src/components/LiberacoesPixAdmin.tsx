@@ -8,6 +8,7 @@ import {
   listarSolicitacoesPix,
   resolverSolicitacaoPix,
   aplicarLimite,
+  getPlanoLimites,
   type SolicitacaoPix,
 } from '@/services/planoService'
 import { formatBrl, type ItemAmpliavel } from '@/lib/monetizacao'
@@ -72,9 +73,13 @@ export default function LiberacoesPixAdmin() {
     setProcessando(s.id)
     try {
       if (novoStatus === 'liberada') {
-        // 1. aplica o incremento no limite da conta; 2. marca como liberada
+        // 1. SOMA o incremento ao limite ATUAL do cliente da solicitação
+        //    (não do admin logado); 2. marca como liberada
+        const campo = `max_${s.item as ItemAmpliavel}` as const
+        const limitesCliente = await getPlanoLimites(s.cliente)
+        const atual = Number(limitesCliente?.[campo] ?? 0)
         await aplicarLimite(s.cliente, {
-          [`max_${s.item as ItemAmpliavel}`]: INCREMENTO[s.item as ItemAmpliavel] ?? 1,
+          [campo]: atual + (INCREMENTO[s.item as ItemAmpliavel] ?? 1),
         })
         await recarregar()
         await resolverSolicitacaoPix(s.id, novoStatus, s.expand?.usuario?.name || 'Admin')
