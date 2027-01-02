@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 interface PacotesValoresProps {
   emIngles: boolean
 }
@@ -88,6 +90,8 @@ const PT = {
       precoEn: '$3/month per extra block of 1,000 photos',
     },
   ] as ItemExcedente[],
+  consultarAlem: 'Consultar valores além do mínimo',
+  recolherAlem: 'Recolher valores',
   iaTitulo: 'IA por uso — exemplos de serviços',
   iaNota: 'Preços unitários, exibidos antes de executar.',
   ia: [
@@ -174,6 +178,8 @@ const EN = {
       precoEn: '$3/month per extra block of 1,000 photos',
     },
   ] as ItemExcedente[],
+  consultarAlem: 'See values beyond the minimum',
+  recolherAlem: 'Hide values',
   iaTitulo: 'AI per use — example services',
   iaNota: 'Unit prices, shown before running.',
   ia: [
@@ -192,6 +198,8 @@ const EN = {
 
 export function PacotesValores({ emIngles }: PacotesValoresProps) {
   const s = emIngles ? EN : PT
+  // Anexo "Além do mínimo" por pacote: um só aberto por vez (accordion simples, estado local).
+  const [anexoAberto, setAnexoAberto] = useState<number | null>(null)
 
   return (
     <>
@@ -203,8 +211,8 @@ export function PacotesValores({ emIngles }: PacotesValoresProps) {
         <p className="text-xs font-semibold text-[#0F766E]">{s.lancamento}</p>
       </div>
 
-      <ul role="list" className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {s.pacotes.map((p) => (
+      <ul role="list" className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+        {s.pacotes.map((p, idx) => (
           <li
             key={p.nome}
             className="bg-white rounded-xl border border-[#E5E7EB] p-5 flex flex-col gap-4"
@@ -217,7 +225,7 @@ export function PacotesValores({ emIngles }: PacotesValoresProps) {
               {emIngles ? p.precoEn : p.precoPt}
               <span className="text-sm font-semibold text-[#6B7280]"> {s.porMes}</span>
             </p>
-            <ul role="list" className="space-y-2 text-sm text-[#1F2937] flex-1">
+            <ul role="list" className="space-y-2 text-sm text-[#1F2937]">
               {p.itens.map((item, i) => (
                 <li key={item} className="flex gap-2">
                   <span aria-hidden="true" className="text-[#0F766E]">
@@ -230,42 +238,73 @@ export function PacotesValores({ emIngles }: PacotesValoresProps) {
                 </li>
               ))}
             </ul>
+
+            {/* Link discreto que expande o anexo "Além do mínimo" (inclui IA por uso) */}
+            <button
+              type="button"
+              onClick={() => setAnexoAberto(anexoAberto === idx ? null : idx)}
+              aria-expanded={anexoAberto === idx}
+              aria-controls={`anexo-alem-${idx}`}
+              className="mt-auto pt-2 flex items-center gap-1.5 text-xs font-medium text-[#6B7280] hover:text-[#0F766E] transition-colors text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] rounded"
+            >
+              <span
+                aria-hidden="true"
+                className={`text-[10px] inline-block transition-transform ${
+                  anexoAberto === idx ? 'rotate-90' : ''
+                }`}
+              >
+                ▸
+              </span>
+              {anexoAberto === idx ? s.recolherAlem : s.consultarAlem}
+            </button>
+
+            {/* Anexo: excedentes + IA por uso, recolhido por padrão */}
+            {anexoAberto === idx && (
+              <div
+                id={`anexo-alem-${idx}`}
+                className="pl-4 border-l-2 border-[#E5E7EB] space-y-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-200"
+              >
+                <div className="space-y-1">
+                  <h4 className="text-sm font-bold text-[#1F2937]">{s.alemTitulo}</h4>
+                  <p className="text-xs text-[#6B7280]">{s.alemDesc}</p>
+                </div>
+                <ul role="list" className="divide-y divide-[#E5E7EB]">
+                  {s.alem.map((item) => (
+                    <li
+                      key={item.servico}
+                      className="py-2 flex items-baseline justify-between gap-4"
+                    >
+                      <span className="text-xs font-medium text-[#1F2937]">{item.servico}</span>
+                      <span className="text-xs font-bold font-mono text-[#0F766E] shrink-0 text-right">
+                        {emIngles ? item.precoEn : item.precoPt}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* IA por uso: dentro do anexo, como exemplos de serviços */}
+                <div className="space-y-1 pt-1">
+                  <h5 className="text-xs font-bold text-[#1F2937]">{s.iaTitulo}</h5>
+                  <p className="text-[11px] text-[#6B7280]">{s.iaNota}</p>
+                </div>
+                <ul role="list" className="divide-y divide-[#E5E7EB]">
+                  {s.ia.map((item) => (
+                    <li
+                      key={item.servico}
+                      className="py-2 flex items-baseline justify-between gap-4"
+                    >
+                      <span className="text-xs font-medium text-[#1F2937]">{item.servico}</span>
+                      <span className="text-xs font-bold font-mono text-[#0F766E] shrink-0 text-right">
+                        {emIngles ? item.precoEn : item.precoPt}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </li>
         ))}
       </ul>
-
-      <div className="space-y-4 pt-6 border-t-2 border-[#0F766E]/15">
-        <div className="space-y-1">
-          <h3 className="text-base font-bold text-[#1F2937] tracking-tight">{s.alemTitulo}</h3>
-          <p className="text-xs text-[#6B7280]">{s.alemDesc}</p>
-        </div>
-        <ul role="list" className="divide-y divide-[#E5E7EB]">
-          {s.alem.map((item) => (
-            <li key={item.servico} className="py-3 flex items-baseline justify-between gap-4">
-              <span className="text-sm font-medium text-[#1F2937]">{item.servico}</span>
-              <span className="text-sm font-bold font-mono text-[#0F766E] shrink-0 text-right">
-                {emIngles ? item.precoEn : item.precoPt}
-              </span>
-            </li>
-          ))}
-        </ul>
-
-        {/* IA por uso: dentro de "Além do mínimo", como exemplos de serviços */}
-        <div className="space-y-1 pt-2">
-          <h4 className="text-sm font-bold text-[#1F2937]">{s.iaTitulo}</h4>
-          <p className="text-xs text-[#6B7280]">{s.iaNota}</p>
-        </div>
-        <ul role="list" className="divide-y divide-[#E5E7EB]">
-          {s.ia.map((item) => (
-            <li key={item.servico} className="py-3 flex items-baseline justify-between gap-4">
-              <span className="text-sm font-medium text-[#1F2937]">{item.servico}</span>
-              <span className="text-sm font-bold font-mono text-[#0F766E] shrink-0">
-                {emIngles ? item.precoEn : item.precoPt}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
 
       <p className="text-sm font-semibold text-[#0F766E] leading-relaxed">{s.fecho}</p>
       <p className="text-sm font-medium text-[#0F766E] leading-relaxed">{s.crie}</p>
