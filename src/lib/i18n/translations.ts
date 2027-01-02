@@ -24,6 +24,16 @@ export const translations = {
       meuPlanoNoLimite: 'No limite',
       meuPlanoPorMes: '/mês',
       meuPlanoAmpliar: 'Ampliar',
+      editarPacoteBotao: 'Editar pacote e módulos',
+      editarPacoteTitulo: 'Editar pacote e módulos',
+      editarPacoteDesc:
+        'Escolha o pacote e os módulos da sua conta. A troca não gera cobrança automática.',
+      editarPacoteAtual: 'Pacote atual',
+      editarPacoteConfirmar: 'Salvar escolha',
+      editarPacoteSalvando: 'Salvando...',
+      editarPacoteSalvo: 'Pacote e módulos atualizados!',
+      editarPacoteNotaPix:
+        'A troca não cobra sozinha. Para ampliar limites (usuários, lojas, registros), use o fluxo de Pix em Ampliar.',
       meuPlanoPixTitulo: 'Pagamento via Pix',
       meuPlanoPixDesc:
         'Pague o valor com a chave Pix abaixo e clique em "Já paguei". A liberação é feita manualmente em até algumas horas.',
@@ -617,6 +627,16 @@ export const translations = {
       meuPlanoNoLimite: 'At limit',
       meuPlanoPorMes: '/month',
       meuPlanoAmpliar: 'Expand',
+      editarPacoteBotao: 'Edit package & modules',
+      editarPacoteTitulo: 'Edit package & modules',
+      editarPacoteDesc:
+        'Choose your account package and modules. Changing does not charge automatically.',
+      editarPacoteAtual: 'Current package',
+      editarPacoteConfirmar: 'Save choice',
+      editarPacoteSalvando: 'Saving...',
+      editarPacoteSalvo: 'Package and modules updated!',
+      editarPacoteNotaPix:
+        'Changing does not charge by itself. To expand limits (users, stores, records), use the Pix flow in Expand.',
       meuPlanoPixTitulo: 'Payment via Pix',
       meuPlanoPixDesc:
         'Pay the amount with the Pix key below and click "Already paid". Release is done manually within a few hours.',

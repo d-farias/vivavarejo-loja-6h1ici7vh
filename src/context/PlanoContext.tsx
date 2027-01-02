@@ -8,14 +8,14 @@ import {
   type ReactNode,
 } from 'react'
 import { useAuth } from '@/context/AuthContext'
+import { pb } from '@/lib/pocketbase/client'
 import {
   getPlanoLimites,
   PACOTES_PRECOS,
   type PlanoLimites,
   type SolicitacaoPix,
 } from '@/services/planoService'
-import { MODULO_PADRAO, modulosEfetivos, type ModuloId } from '@/lib/modulos'
-import { pb } from '@/lib/pocketbase/client'
+import { MODULO_PADRAO, modulosEfetivos, type ModuloId, type PacoteId } from '@/lib/modulos'
 import { LIMITE_INICIAL, type ItemAmpliavel } from '@/lib/monetizacao'
 
 export interface UsoPlano {
@@ -39,6 +39,8 @@ interface PlanoContextType {
   estaNoLimite: (item: ItemAmpliavel) => boolean
   /** Salva a escolha de módulos da conta (usado pelo cadastro e por Meu Plano). */
   salvarModulos: (modulos: ModuloId[]) => Promise<void>
+  /** Troca o pacote e os módulos da conta (edição no Meu Plano) e reflete no contexto. */
+  salvarPacoteModulos: (pacote: PacoteId, modulos: ModuloId[]) => Promise<void>
   recarregar: () => Promise<void>
 }
 
@@ -86,6 +88,32 @@ export function PlanoProvider({ children }: { children: ReactNode }) {
     const l = await getPlanoLimites(clienteId)
     setLimites(l)
   }, [clienteId])
+
+  /** Troca o pacote e os módulos da conta (edição no Meu Plano).
+   *  Não cobra sozinha — Pix manual segue no fluxo de ampliação (AmpliarPlanoModal).
+   *  Preserva limites já liberados via Pix (nunca diminui max_*). */
+  const salvarPacoteModulos = useCallback(
+    async (novoPacote: PacoteId, mods: ModuloId[]) => {
+      if (!clienteId) throw new Error('sem cliente')
+      if (mods.length === 0) throw new Error('mínimo 1 módulo')
+      const existente = await getPlanoLimites(clienteId)
+      if (existente) {
+        await pb.collection('plan_limits').update(existente.id, {
+          pacote: novoPacote,
+          modulos_escolhidos: mods,
+        })
+      } else {
+        await pb.collection('plan_limits').create({
+          cliente: clienteId,
+          ...LIMITE_INICIAL,
+          pacote: novoPacote,
+          modulos_escolhidos: mods,
+        })
+      }
+      await recarregar()
+    },
+    [clienteId, recarregar],
+  )
 
   useEffect(() => {
     if (!clienteId) return
@@ -154,9 +182,20 @@ export function PlanoProvider({ children }: { children: ReactNode }) {
       modulosAtivos,
       estaNoLimite,
       salvarModulos,
+      salvarPacoteModulos,
       recarregar,
     }),
-    [limites, uso, pacote, maxModulos, modulosAtivos, estaNoLimite, salvarModulos, recarregar],
+    [
+      limites,
+      uso,
+      pacote,
+      maxModulos,
+      modulosAtivos,
+      estaNoLimite,
+      salvarModulos,
+      salvarPacoteModulos,
+      recarregar,
+    ],
   )
 
   return <PlanoContext.Provider value={value}>{children}</PlanoContext.Provider>

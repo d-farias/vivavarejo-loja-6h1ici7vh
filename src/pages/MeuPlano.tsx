@@ -9,6 +9,9 @@ import { usePlano } from '@/context/PlanoContext'
 import { useAuth } from '@/context/AuthContext'
 import AmpliarPlanoModal from '@/components/AmpliarPlanoModal'
 import { CHAVE_PIX } from '@/components/AmpliarPlanoModal'
+import EditarPacoteModal from '@/components/EditarPacoteModal'
+import { MODULOS_DISPONIVEIS } from '@/lib/modulos'
+import { Settings2 } from 'lucide-react'
 import {
   BRL_PRICES,
   convertBrlToUsd,
@@ -28,9 +31,10 @@ const ITENS: { id: ItemAmpliavel; pt: string; en: string }[] = [
 export default function MeuPlano() {
   const { t, locale } = useI18n()
   const { user } = useAuth()
-  const { limites, uso } = usePlano()
+  const { limites, uso, pacote, modulosAtivos } = usePlano()
   const { toast } = useToast()
   const [itemModal, setItemModal] = useState<ItemAmpliavel | null>(null)
+  const [editarAberto, setEditarAberto] = useState(false)
 
   const emEn = locale === 'en'
 
@@ -66,10 +70,56 @@ export default function MeuPlano() {
   return (
     <div className="min-h-dvh bg-background p-4 md:p-8">
       <div className="max-w-3xl mx-auto space-y-6">
-        <div>
-          <h1 className="text-2xl font-semibold">{t.common.meuPlanoTitulo}</h1>
-          <p className="text-sm text-muted-foreground mt-1">{t.common.meuPlanoSubtitulo}</p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold">{t.common.meuPlanoTitulo}</h1>
+            <p className="text-sm text-muted-foreground mt-1">{t.common.meuPlanoSubtitulo}</p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="shrink-0 text-[#0F766E] border-[#0F766E]/40 hover:bg-[#0F766E]/5"
+            onClick={() => setEditarAberto(true)}
+          >
+            <Settings2 className="w-4 h-4 mr-1.5" aria-hidden="true" />
+            {t.common.editarPacoteBotao}
+          </Button>
         </div>
+
+        {/* Pacote atual e módulos escolhidos */}
+        <Card>
+          <CardContent className="pt-6 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium">
+                {t.common.editarPacoteAtual}:{' '}
+                <span className="font-semibold text-[#0F766E]">
+                  {pacote === 'base'
+                    ? t.common.planoBase
+                    : pacote === 'gestao'
+                      ? t.common.planoGestao
+                      : t.common.planoCorporativo}
+                </span>
+              </p>
+              <span className="text-xs text-muted-foreground">
+                {modulosAtivos.length}/
+                {limites?.pacote === 'corporativo' ? '∞' : (limites?.max_modulos ?? 3)}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {modulosAtivos.map((m) => {
+                const info = MODULOS_DISPONIVEIS.find((x) => x.id === m)
+                return (
+                  <span
+                    key={m}
+                    className="text-xs font-medium bg-teal-50 text-[#0F766E] border border-teal-200 rounded-full px-2.5 py-0.5"
+                  >
+                    {info ? t.modulos[info.chaveNome] : m}
+                  </span>
+                )
+              })}
+            </div>
+          </CardContent>
+        </Card>
 
         <div className="grid gap-4 sm:grid-cols-2">
           {ITENS.map((it) => {
@@ -155,6 +205,8 @@ export default function MeuPlano() {
         onClose={() => setItemModal(null)}
         item={itemModal ?? 'registros'}
       />
+
+      <EditarPacoteModal open={editarAberto} onClose={() => setEditarAberto(false)} />
     </div>
   )
 }
