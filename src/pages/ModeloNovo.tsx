@@ -28,8 +28,7 @@ export const IMPACTO_PAGAMENTO: Record<
 }
 
 const SECOES_NAV = [
-  ['Espaço', 'espaco'],
-  ['IA por uso', 'creditos'],
+  ['Pacotes', 'espaco'],
   ['Soluções próprias', 'solucoes'],
   ['Meu plano', 'meu-plano'],
 ] as const
@@ -159,68 +158,11 @@ const ModeloNovoPage = () => {
               <PacotesValores emIngles={false} />
             </div>
 
-            {/* — 02 · IA POR USO — */}
+            {/* — 02 · SOLUÇÕES PRÓPRIAS — */}
             <article className="mt-20 max-w-3xl">
               <div className="flex items-baseline gap-4">
                 <span className="text-6xl font-bold tracking-tight" aria-hidden="true">
                   02
-                </span>
-                <h3 className="text-xl font-semibold">IA por uso</h3>
-              </div>
-              <p className="mt-3 text-[#4B5563] max-w-xl">
-                Créditos recarregáveis via Pix. O preço aparece antes de executar e só paga o que
-                usar.
-              </p>
-              <ul role="list" className="mt-6 space-y-3 text-[#4B5563]">
-                <li className="flex items-baseline gap-3">
-                  <span
-                    className="font-semibold text-[#1F2937] min-w-24 shrink-0"
-                    aria-hidden="true"
-                  >
-                    R$ 0,25
-                  </span>
-                  <span>Leitura de validade por foto — da gôndola direto para o sistema.</span>
-                </li>
-                <li className="flex items-baseline gap-3">
-                  <span
-                    className="font-semibold text-[#1F2937] min-w-24 shrink-0"
-                    aria-hidden="true"
-                  >
-                    R$ 0,50
-                  </span>
-                  <span>
-                    Pergunta ao agente — rotinas, validades e perdas em linguagem natural.
-                  </span>
-                </li>
-                <li className="flex items-baseline gap-3">
-                  <span
-                    className="font-semibold text-[#1F2937] min-w-24 shrink-0"
-                    aria-hidden="true"
-                  >
-                    R$ 1,50
-                  </span>
-                  <span>Resumo executivo semanal da operação.</span>
-                </li>
-                <li className="flex items-baseline gap-3">
-                  <span
-                    className="font-semibold text-[#1F2937] min-w-24 shrink-0"
-                    aria-hidden="true"
-                  >
-                    R$ 2,00
-                  </span>
-                  <span>Análise de perdas com sugestão de ação por item.</span>
-                </li>
-              </ul>
-              <p className="mt-4 text-xs text-[#6B7280]">
-                Recarga mínima R$ 20, via Pix. Auto-recarga opcional.
-              </p>
-            </article>
-
-            {/* — 03 · SOLUÇÕES PRÓPRIAS — */}
-            <article className="mt-20 max-w-3xl">
-              <div className="flex items-baseline gap-4">
-                <span className="text-6xl font-bold tracking-tight" aria-hidden="true">
-                  03
                 </span>
                 <h3 className="text-xl font-semibold">Soluções próprias</h3>
               </div>
@@ -258,7 +200,6 @@ const ModeloNovoPage = () => {
                       ['Usuários', pagamentos.usuario ? '3' : '2'],
                       ['Registros ativos', '32 / 50'],
                       ['Fotos', '87 / 200'],
-                      ['Saldo de créditos', pagamentos.creditos ? 'R$ 64,75' : 'R$ 14,75'],
                       ['Cobrança', 'Pix · sem mensalidade'],
                     ] as const
                   ).map(([label, valor]) => (
@@ -284,12 +225,6 @@ const ModeloNovoPage = () => {
                     onClick={() => abrirPix('usuario')}
                   >
                     Adicionar usuário · R$ 9/mês
-                  </Button>
-                  <Button
-                    className="w-full rounded-full bg-[#1F2937] text-[#F7F7F5] hover:bg-[#0F766E]"
-                    onClick={() => abrirPix('creditos')}
-                  >
-                    Recarregar créditos · R$ 50
                   </Button>
                 </div>
               </div>
