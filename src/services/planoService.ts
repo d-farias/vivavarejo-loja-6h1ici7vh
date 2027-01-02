@@ -48,7 +48,7 @@ export const LIMITE_INICIAL: Omit<PlanoLimites, 'id' | 'cliente'> = {
   modulos_escolhidos: [MODULO_PADRAO],
 }
 
-/** Pacotes do modelo "Espaço + Créditos" — Base R$197, Gestão R$397, Corporativo R$697. */
+/** Pacotes do modelo "Espaço + Créditos" (entrada simbólica) — Base R$39, Gestão R$59, Corporativo R$79. */
 export const PACOTES_PRECOS: Record<
   'base' | 'gestao' | 'corporativo',
   {
@@ -61,7 +61,7 @@ export const PACOTES_PRECOS: Record<
   }
 > = {
   base: {
-    precoBrl: 197,
+    precoBrl: 39,
     maxUsuarios: 5,
     maxLojas: 1,
     maxModulos: 1,
@@ -69,7 +69,7 @@ export const PACOTES_PRECOS: Record<
     maxFotos: 500,
   },
   gestao: {
-    precoBrl: 397,
+    precoBrl: 59,
     maxUsuarios: 15,
     maxLojas: 3,
     maxModulos: 3,
@@ -77,7 +77,7 @@ export const PACOTES_PRECOS: Record<
     maxFotos: 2000,
   },
   corporativo: {
-    precoBrl: 697,
+    precoBrl: 79,
     maxUsuarios: 30,
     maxLojas: 10,
     maxModulos: 6,

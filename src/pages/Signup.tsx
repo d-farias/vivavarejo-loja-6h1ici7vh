@@ -26,7 +26,7 @@ import {
 import { formatPhoneBR } from '@/lib/phone-utils'
 import { useI18n } from '@/lib/i18n/context'
 import { MODULOS_DISPONIVEIS, type ModuloId, type PacoteId } from '@/lib/modulos'
-import { criarSolicitacaoPix } from '@/services/planoService'
+import { criarSolicitacaoPix, PACOTES_PRECOS } from '@/services/planoService'
 import pb from '@/lib/pocketbase/client'
 import { CHAVE_PIX } from '@/components/AmpliarPlanoModal'
 import { useToast } from '@/hooks/use-toast'
@@ -99,7 +99,7 @@ export default function Signup() {
   const [infoNegocio, setInfoNegocio] = useState('')
 
   // ==================== PASSO 3: PLANO E MÓDULOS ====================
-  // Pacote padrão: Base (R$197) — 1 módulo incluso. Clientes que escolhem
+  // Pacote padrão: Base (R$39) — 1 módulo incluso. Clientes que escolhem
   // Gestão / Corporativo direto no cadastro podem marcar mais.
   const [pacote, setPacote] = useState<PacoteId>('base')
   const [modulosSelecionados, setModulosSelecionados] = useState<ModuloId[]>(['agenda'])
@@ -107,14 +107,29 @@ export default function Signup() {
 
   const MAX_MODULOS: Record<PacoteId, number> = { base: 1, gestao: 3, corporativo: 6 }
 
-  // Preços dos pacotes (entrada simbólica — mesmos valores da caixa PacotesValores /bem-vindo)
-  const PRECOS_PACOTE: Record<
-    PacoteId,
-    { brl: number; usd: number; nomePt: string; nomeEn: string }
-  > = {
-    base: { brl: 39, usd: 8, nomePt: 'Essencial', nomeEn: 'Essential' },
-    gestao: { brl: 59, usd: 11, nomePt: 'Gestão', nomeEn: 'Management' },
-    corporativo: { brl: 79, usd: 15, nomePt: 'Corporativo', nomeEn: 'Corporate' },
+  // Metadados de exibição dos pacotes (usd/nome). O valor em R$ vem de PACOTES_PRECOS
+  // (planoService) — fonte única de preços, compartilhada com a gravação em liberacoes_pix.
+  const PRECOS_PACOTE: Record<PacoteId, { usd: number; nomePt: string; nomeEn: string }> = {
+    base: { usd: 8, nomePt: 'Essencial', nomeEn: 'Essential' },
+    gestao: { usd: 11, nomePt: 'Gestão', nomeEn: 'Management' },
+    corporativo: { usd: 15, nomePt: 'Corporativo', nomeEn: 'Corporate' },
+  }
+
+  // Copia a chave Pix para a área de transferência (mesmo padrão de AmpliarPlanoModal)
+  const copiarChave = async () => {
+    try {
+      await navigator.clipboard.writeText(CHAVE_PIX)
+      toast({ title: t.common.copiado })
+    } catch {
+      // fallback sem clipboard (navegadores antigos / http)
+      const ta = document.createElement('textarea')
+      ta.value = CHAVE_PIX
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand('copy')
+      document.body.removeChild(ta)
+      toast({ title: t.common.copiado })
+    }
   }
 
   // Passo 3: alternar um módulo na seleção
@@ -236,7 +251,7 @@ export default function Signup() {
           clienteId,
           'primeiro_pagamento',
           t.signup.step4ItemDesc.replace('{pacote}', nomePacote),
-          preco.brl,
+          PACOTES_PRECOS[pacote].precoBrl,
           { id: pb.authStore.record?.id || '', nome: name.trim(), email: email.trim() },
         )
       } catch (pixErr) {
@@ -895,7 +910,7 @@ export default function Signup() {
                 <span className="text-lg font-bold text-[#0F766E]">
                   {locale === 'en'
                     ? `US$${PRECOS_PACOTE[pacote].usd}`
-                    : `R$ ${PRECOS_PACOTE[pacote].brl}`}
+                    : `R$ ${PACOTES_PRECOS[pacote].precoBrl}`}
                   <span className="text-[11px] font-medium text-[#6B7280]">
                     {locale === 'en' ? '/month' : '/mês'}
                   </span>
